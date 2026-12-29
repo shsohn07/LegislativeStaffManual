@@ -38,8 +38,63 @@ h1,h2,h3{text-wrap:balance;line-height:1.25}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 <script>try{if(localStorage.getItem("atoz-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<style id="skcss">
+/* 불러오는 동안 보이는 뼈대 화면 */
+#sk{position:fixed;inset:0;z-index:99999;background:#F4F6FB;overflow:hidden;animation:skbye .3s linear 12s forwards}
+#sk.out{opacity:0;transition:opacity .28s ease;pointer-events:none}
+#sk .kin{opacity:0;animation:skin .2s ease .22s forwards;height:100%;display:grid;grid-template-columns:284px 1fr;padding:16px;box-sizing:border-box}
+#sk .kb{display:block;border-radius:8px;background:linear-gradient(100deg,#E3E7F0 30%,#F4F6FA 50%,#E3E7F0 70%) 0 0/220% 100%;animation:skmv 1.25s linear infinite}
+#sk .ksd{border-radius:30px;background:rgba(255,255,255,.72);padding:26px 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:19px;overflow:hidden}
+#sk .ksd .klg{width:150px;height:24px;margin-bottom:2px}#sk .ksd .kse{height:44px;border-radius:999px;margin-bottom:4px}
+#sk .ksd .kr{display:flex;align-items:center;gap:14px;padding-left:10px}#sk .ksd .kr i{width:18px;height:18px;border-radius:50%;flex:none}#sk .ksd .kr u{height:13px}
+#sk .kmn{border-radius:34px;background:rgba(255,255,255,.55);padding:35px 57px;box-sizing:border-box;overflow:hidden;height:calc(100vh - 32px)}
+#sk .kmn>div{max-width:1010px;margin:0 auto}
+#sk .kbn{height:225px;border-radius:28px}
+#sk .ksc{margin-top:14px;border-radius:28px;background:#fff;padding:44px 30px 30px;box-sizing:border-box}
+#sk .ksc .kpill{height:64px;border-radius:999px}#sk .ksc .kch{display:flex;gap:9px;margin-top:20px}#sk .ksc .kch u{width:62px;height:32px;border-radius:999px}
+#sk .kgd{margin-top:22px;display:grid;grid-template-columns:1fr 1fr 1fr 1.9fr;gap:10px}
+#sk .kt{height:100px;border-radius:20px;background:#fff;padding:18px 16px;box-sizing:border-box;display:flex;gap:12px;align-items:center}
+#sk .kt i{width:44px;height:44px;border-radius:13px;flex:none}#sk .kt span{flex:1;display:grid;gap:9px}#sk .kt u{height:13px}#sk .kt u+u{width:70%;height:10px}
+#sk .krt{grid-column:4;grid-row:1/span 4;border-radius:26px}
+#sk .kdc{display:none}#sk.kdoc .khm{display:none}#sk.kdoc .kdc{display:block}
+#sk .kdc u{height:14px;margin-top:14px}#sk .kdc .kcr{width:130px;height:11px;margin-top:0}#sk .kdc .kh1{width:min(420px,70%);height:46px;margin-top:20px;border-radius:12px}
+#sk .kdc .kh2{width:210px;height:24px;margin-top:40px}#sk .kdc .kim{height:260px;max-width:720px;border-radius:22px;margin-top:22px}
+#sk .ktp,#sk .ktb{display:none}
+html[data-theme=dark] #sk{background:#121212}
+html[data-theme=dark] #sk .kb{background-image:linear-gradient(100deg,#262626 30%,#363636 50%,#262626 70%)}
+html[data-theme=dark] #sk .ksd,html[data-theme=dark] #sk .kmn{background:rgba(44,44,44,.5)}
+html[data-theme=dark] #sk .ksc,html[data-theme=dark] #sk .kt{background:rgba(52,52,52,.75)}
+@media (max-width:1023px){
+ #sk .kin{display:block;padding:0}#sk .ksd{display:none}
+ #sk .ktp{display:flex;align-items:center;gap:10px;height:60px;padding:0 16px;box-sizing:border-box}#sk .ktp u{width:140px;height:22px;margin-right:auto}#sk .ktp i{width:40px;height:40px;border-radius:50%}
+ #sk .kmn{border-radius:0;background:none;padding:18px 16px;height:auto}
+ #sk .kbn{height:228px;border-radius:22px}#sk .ksc{margin-top:10px;border-radius:22px;padding:28px 18px 22px}
+ #sk .kgd{grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}#sk .kt{height:92px;border-radius:16px;padding:14px 12px}#sk .kt i{width:36px;height:36px}#sk .krt{display:none}
+ #sk .ktb{display:block;position:absolute;left:12px;right:84px;bottom:10px;height:64px;border-radius:999px;background:#fff;box-shadow:0 8px 22px rgba(31,42,104,.12)}
+ #sk .ktb+b{display:block;position:absolute;right:13px;bottom:12px;width:60px;height:60px;border-radius:50%}
+ html[data-theme=dark] #sk .ktb{background:#2a2a2a}
+}
+@media (min-width:1024px){#sk .ktb+b{display:none}}
+@keyframes skmv{from{background-position:120% 0}to{background-position:-100% 0}}
+@keyframes skin{to{opacity:1}}
+@keyframes skbye{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#sk .kb{animation:none}}
+/* 사진·그림이 뜨기 전 자리 표시 */
+.view img:not(.ld){background:linear-gradient(100deg,#E3E7F0 30%,#F4F6FA 50%,#E3E7F0 70%) 0 0/220% 100%;animation:skmv 1.25s linear infinite;border-radius:12px}
+html[data-theme=dark] .view img:not(.ld){background-image:linear-gradient(100deg,#262626 30%,#363636 50%,#262626 70%)}
+@media (prefers-reduced-motion:reduce){.view img:not(.ld){animation:none}}
+</style>
+<noscript><style>#sk{display:none}</style></noscript>
+<script>(function(){function m(e){var t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld')}document.addEventListener('load',m,true);document.addEventListener('error',m,true)})();</script>
 </head>
 <body>
+<div id="sk" aria-hidden="true"><div class="kin">
+<div class="ksd"><u class="kb klg"></u><u class="kb kse"></u><div class="kr"><i class="kb"></i><u class="kb" style="width:150px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:132px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:118px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:96px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:104px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:112px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:100px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:90px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:104px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:96px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:118px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:86px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:104px"></u></div><div class="kr"><i class="kb"></i><u class="kb" style="width:92px"></u></div></div>
+<div><div class="ktp"><u class="kb"></u><i class="kb"></i><i class="kb"></i></div>
+<div class="kmn"><div class="khm"><u class="kb kbn"></u><div class="ksc"><u class="kb kpill"></u><div class="kch"><u class="kb"></u><u class="kb"></u><u class="kb"></u><u class="kb"></u><u class="kb"></u></div></div><div class="kgd"><u class="kb krt"></u><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div></div></div>
+<div class="kdc"><u class="kb kcr"></u><u class="kb kh1"></u><u class="kb" style="width:92%;margin-top:26px"></u><u class="kb" style="width:78%"></u><u class="kb kh2"></u><u class="kb" style="width:88%"></u><u class="kb" style="width:95%"></u><u class="kb" style="width:60%"></u><u class="kb kim"></u><u class="kb kh2"></u><u class="kb" style="width:90%"></u><u class="kb" style="width:72%"></u></div></div></div>
+</div><div class="ktb"></div><b class="kb"></b></div>
+<script>try{if(location.hash.length>1&&location.hash!=='#home')document.getElementById('sk').className='kdoc'}catch(e){}</script>
 
 <style>
 /* ── 틀 ── */
@@ -3375,6 +3430,12 @@ if(window.claude&&window.PFORM){let DLp=null;try{DLp=window.claude.use('download
 if(!window.claude){$$('a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener'})}
 else{$('#naviOpen').href='https://claude.ai/artifact/DATktiuhbspTi3FU6dF54N'}
 route();
+
+/* ── 뼈대 화면 걷기: 글꼴까지 준비되면(최대 1.5초) 부드럽게 사라진다 ── */
+(function(){const s=document.getElementById('sk');if(!s)return;const go=()=>{s.classList.add('out');setTimeout(()=>s.remove(),320)};
+  const f=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+  Promise.race([f,new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(go),go)})();
+$$('.view img').forEach(i=>{if(i.complete)i.classList.add('ld')});
 </script>
 
 </body>
