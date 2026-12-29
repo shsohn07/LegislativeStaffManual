@@ -173,6 +173,7 @@ footer p{flex:0 0 100%;font-size:13px;color:var(--sub);min-height:20px;text-alig
 <body>
 
 <header><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14.500a6 6 0 0 1 12 0"/><path d="M4.500 18h15"/></svg></span><h1>국회 네비 <small>본청 · 의원회관 · 경내</small></h1><button id="btnMap">안내도</button></header>
+<div class="wrap"><div class="seg" role="tablist" id="ntab" aria-label="화면 고르기" style="grid-template-columns:1fr 1fr 1fr;margin:10px 0 2px"><button role="tab" data-v="route" aria-selected="true">길찾기</button><button role="tab" data-v="hoe" aria-selected="false">의원회관 3D</button><button role="tab" data-v="bon" aria-selected="false">본청 3D</button></div></div>
 <div class="prog"><div class="wrap"><div class="t"><span id="pName">출발지</span><span id="pNum">1 / 4</span></div><div class="bars" id="bars"><i></i><i></i><i></i><i></i></div></div></div>
 
 <main class="wrap">
@@ -706,6 +707,16 @@ function render(){
   if(S.atlas)renderAtlas()}
 $('doorSel').value=S.door;renderPick();render();document.fonts&&document.fonts.ready.then(()=>{if(S.atlas)atlas3d.draw();else if(S.step===3)route3d.draw()});
 
+</script>
+<script>
+/* 길찾기 · 의원회관 3D · 본청 3D 바로 고르기 */
+(function(){const nt=document.getElementById('ntab');if(!nt)return;
+function sync(){const flat=$('amode').querySelector('[data-v=flat]').getAttribute('aria-selected')==='true';const v=!S.atlas?'route':(!flat&&(S.ab==='hoe'||S.ab==='bon'))?S.ab:'';nt.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
+const r0=render,a0=renderAtlas;render=function(){r0.apply(this,arguments);sync()};renderAtlas=function(){a0.apply(this,arguments);sync()};
+function pick(v,quiet){if(v==='route'){S.atlas=false}else{S.atlas=true;S.ab=v;atlas3d.view.floor='all';$('amode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v==='3d'))}render();window.scrollTo(0,0);if(!quiet)try{parent.postMessage({navi:v},'*')}catch(e){}}
+nt.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.v)});
+addEventListener('message',e=>{const v=e.data&&e.data.setNavi;if(v==='route'||v==='hoe'||v==='bon')pick(v,true)});
+sync()})();
 </script>
 </body>
 </html>
