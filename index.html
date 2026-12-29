@@ -2434,12 +2434,12 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 <!-- ═════════ 국회 네비 ═════════ -->
 <section class="view" id="navi" data-title="국회 네비">
+  <div class="nvbar"><button type="button" id="naviBack" aria-label="이전 화면으로 돌아가기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>뒤로</button><b>국회 네비</b><a id="naviOpen" href="navi.html" target="_blank" rel="noopener">새 창으로 열기</a></div>
   <p class="crumb"><a href="#home">홈</a>›<span>함께 쓰는 도구</span></p>
   <div class="doc" style="display:block"><h1><span class="roman">네비</span>국회 네비</h1></div>
   <i id="navi-hoe" class="anc"></i><i id="navi-bon" class="anc"></i>
   <p class="lead">본청, 의원회관, 경내 건물과 출입문을 고르면 승강기와 복도, 지하통로 동선을 순서대로 안내합니다. 의원 이름으로 의원실 호실도 찾을 수 있습니다. 의원회관과 본청은 층을 쌓아 올린 3D로도 볼 수 있습니다. 아래 화면에서 바로 씁니다.</p>
   <p class="note nvn">아래 화면 맨 위의 <b>길찾기 · 의원회관 3D · 본청 3D</b> 단추로 화면을 바꿉니다. 3D는 손가락이나 마우스로 끌어 돌리고, 층 단추로 한 층만 볼 수 있습니다. 배치도의 방 위치를 그대로 쌓은 약식 모형이라 실제 건물 모양과는 다릅니다.</p>
-  <div class="nvm"><a id="naviOpen" class="x" href="navi.html" target="_blank" rel="noopener">국회 네비만 크게 열기</a></div>
   <div id="naviBox"><iframe id="naviFrame" title="국회 네비" sandbox="allow-scripts allow-popups allow-forms"></iframe></div>
 </section>
 
@@ -3183,6 +3183,19 @@ html[data-theme=dark]{--hl2:#5FD6E0;--hlm:linear-gradient(var(--hl),var(--hl)) 0
 @font-face{font-family:'MaruBuri';font-weight:700;font-display:swap;src:url(fonts/MaruBuri-Bold.woff2) format('woff2')}
 .hb-t p{font-family:'MaruBuri','Seoul Namsan',serif;font-weight:700;font-size:16.5px;letter-spacing:-.015em}
 @media (max-width:1023px){.hb-t p{font-size:clamp(10.5px,3.3vw,13.5px)}}
+
+/* ── 국회 네비: 메뉴를 누르면 화면 가득 열리고, 뒤로 단추로 돌아간다 ── */
+body.js #navi.on{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;max-width:none;margin:0;padding:0;background:var(--bg)}
+#navi .crumb,#navi>.doc,#navi .lead,#navi .note{display:none!important}
+.nvbar{display:flex;align-items:center;gap:12px;min-height:54px;padding:env(safe-area-inset-top) 14px 0;background:var(--paper);border-bottom:1px solid var(--line);flex:none}
+.nvbar b{font:800 16.5px/1 var(--subf);margin-right:auto;color:var(--ink)}
+#naviBack{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 16px 0 10px;border:0;border-radius:999px;background:var(--dark);color:#fff;font:700 14.5px/1 var(--subf);cursor:pointer}
+#naviBack:hover{background:var(--hl);color:var(--hlink)}
+#naviOpen{font:600 13px/1 var(--subf);color:var(--sub);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#navi.on #naviBox{flex:1;height:auto;min-height:0;max-width:none;margin:0;border-radius:0;box-shadow:none}
+html.navifull,html.navifull body{overflow:hidden}
+html.navifull #main,html.navifull .main{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;filter:none!important}
+html[data-theme=dark] #naviBack{background:#EFEDE8;color:#141414}
 </style>
 
 <div id="zoom" aria-hidden="true"><img alt=""></div>
@@ -3342,6 +3355,7 @@ function route(){
   let el=document.getElementById(id);if(!el||!el.closest('.view')){id='home';el=$('#home')}
   const v=el.closest('.view');
   views.forEach(x=>x.classList.toggle('on',x===v));
+  if(v.id!=='navi')window.__back='#'+id;document.documentElement.classList.toggle('navifull',v.id==='navi');
   {const sub=id==='navi-hoe'||id==='navi-bon';$$('.nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(sub?id:(v.dataset.nav||v.id))))}
   const tab=v.id==='guide'||CH.includes(v.id)?'guide':v.id;
   $$('.mtab a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab));
@@ -3354,6 +3368,8 @@ function route(){
   else requestAnimationFrame(()=>{el.scrollIntoView({block:'start'});el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')});
 }
 addEventListener('hashchange',route);
+/* 국회 네비에서 뒤로: 들어오기 전 화면으로, 바로 들어왔으면 홈으로 */
+{const nb=$('#naviBack');if(nb)nb.addEventListener('click',()=>{location.hash=window.__back||'#home'});addEventListener('keydown',e=>{if(e.key==='Escape'&&document.documentElement.classList.contains('navifull')&&!$('#find.on'))location.hash=window.__back||'#home'})}
 /* 국회 네비 안에서 화면을 바꾸면 주소와 왼쪽 메뉴 표시도 맞춘다 */
 addEventListener('message',e=>{const v=e.data&&e.data.navi,f=$('#naviFrame');if(!f||e.source!==f.contentWindow||!(v==='route'||v==='hoe'||v==='bon'))return;
   const m=v==='route'?'':v,h=m?'#navi-'+m:'#navi';f.dataset.m=m;try{history.replaceState(null,'',h)}catch(_){}
