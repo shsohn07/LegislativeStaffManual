@@ -50,6 +50,8 @@ header h1 small{display:block;font-size:13px;color:var(--sub);font-weight:500;le
 .inp:focus{outline:none;border-color:var(--pri);background-color:#fff;box-shadow:0 0 0 4px var(--pri-soft)}
 .inp::placeholder{color:#7a8296}
 .hint{font-size:13px;color:var(--sub);margin:8px 4px 12px}
+.binfo{margin:26px 0 8px;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:12.5px;line-height:1.6;color:var(--sub)}.binfo>b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:7px}.binfo dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px}.binfo dt{font-weight:800;color:var(--ink);white-space:nowrap}.binfo dd{margin:0}
+@media (max-width:480px){.binfo dl{grid-template-columns:minmax(0,1fr);gap:0}.binfo dd{margin:0 0 6px}}
 .sug{border-radius:var(--r);max-height:264px;overflow:auto;display:none;background:var(--card);box-shadow:var(--sh);margin-top:8px;padding:2px 14px}
 .pick{border-radius:var(--r);background:var(--card2);max-height:336px;overflow:auto;margin-top:14px;padding:2px 14px}
 .sug button,.pick button{display:flex;gap:12px;width:100%;min-height:50px;align-items:baseline;text-align:left;padding:12px 2px;border:0;border-bottom:1px dashed #d3d8e4;background:none;font-size:15px;border-radius:0}
@@ -195,6 +197,11 @@ footer p{flex:0 0 100%;font-size:13px;color:var(--sub);min-height:20px;text-alig
   <div class="opts" role="radiogroup" id="startMode"><button class="opt" role="radio" data-v="door" aria-checked="true">출입구·외부에서</button><button class="opt" role="radio" data-v="room" aria-checked="false">호실에서</button></div>
   <div id="doorBox"><select class="inp" id="doorSel" aria-label="출발 지점"></select><p class="hint">건물 출입구, 국회 출입문, 지하철 출구, 경내 건물 중에서 고르세요.</p></div>
   <div id="roomBox" style="display:none"><p class="sub">지금 계신 호실</p><input class="inp" id="sq" aria-label="지금 계신 호실" autocomplete="off" placeholder="예: 회관 701, 이광재, 예결위"><div class="sug" id="ssug"></div><p class="hint" id="sNow"></p></div>
+  <div class="binfo"><b>국회 주요 건물</b><dl>
+    <dt>국회의원회관</dt><dd>의원과 보좌진의 주 업무공간인 의원 사무실이 있는 건물. 회의실과 로비에서 세미나, 토론회, 문화행사가 열림</dd>
+    <dt>국회의사당 (본청)</dt><dd>본회의와 상임위원회 회의 등 대부분의 회의가 열리는 곳. 의장단, 상임위원회, 국회사무처 사무공간도 함께 있음</dd>
+    <dt>국회소통관</dt><dd>국회를 찾는 정부 공무원과 기자를 위한 업무공간. 기자회견장과 편의시설이 있음</dd>
+  </dl></div>
 </section>
 
 <section class="step" data-name="방문할 곳">
