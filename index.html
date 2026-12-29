@@ -3070,11 +3070,11 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <section class="view" id="member" data-title="의원 검색">
   <p class="crumb"><a href="#home">홈</a>›<span>설명서 · 도구</span></p>
   <div class="doc" style="display:block"><h1><span class="roman">의원</span>의원 검색</h1></div>
-  <p class="lead">제22대 국회의원 299명을 이름, 정당, 지역, 위원회, 호실로 찾습니다. 의원을 누르면 호실과 위원회, 전화, 이메일이 열립니다.</p>
+  <p class="lead">제22대 국회의원 299명을 이름, 정당, 지역, 위원회, 호실로 찾습니다. 의원을 누르면 정당, 선거구, 위원회, 당선횟수, 전화, 호실, 홈페이지, 이메일, 보좌진이 열립니다. 이 내용은 누를 때마다 열린국회정보에서 새로 받아 옵니다.</p>
   <div class="pfind"><input id="mq" type="search" placeholder="이름, 지역, 위원회, 호실로 찾기  예: 하남, 재경위, 701" aria-label="의원 찾기"></div>
   <div class="lchips" id="mc"></div>
   <div class="mwrap"><div id="ml"></div><aside id="mp" hidden aria-label="의원 정보"></aside></div>
-  <p class="note" style="margin-top:22px">제22대 국회 · 2026-12-30 기준 · 출처: 열린국회정보 · 현직 / 현재 정당 기준. 메일은 의원실 공용메일 정리 자료(2025. 2.)에 있는 주소를 먼저 썼습니다.</p>
+  <p class="note" style="margin-top:22px">제22대 국회 · 출처: 열린국회정보 · 현직 / 현재 정당 기준. 의원을 누르면 그때의 최신 정보를 받아 옵니다. 목록과 찾기에 쓰는 내용은 2026-12-30에 받아 둔 것입니다.</p>
 </section>
 
 <section class="view" id="phone" data-title="전화번호부">
@@ -3631,7 +3631,8 @@ html[data-theme=dark] .nvm a.on{background:#EFEDE8;color:#141414}
 #mp .room b{font:800 17px/1.2 var(--subf);background:var(--hlm);padding:0 2px}#mp .room a{font-size:13px;font-weight:700}
 #mp dl{display:grid;grid-template-columns:64px 1fr;gap:10px 12px;margin:16px 0;font-size:14.5px;line-height:1.55}
 #mp dt{color:var(--sub);font-size:13px;padding-top:1px}#mp dd{margin:0;overflow-wrap:anywhere}#mp dd ul{margin:0;padding:0;list-style:none}#mp dd a{font-weight:700}
-#mp h3{font:800 15px/1.3 var(--subf);margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}#mp dl.stf{display:grid;grid-template-columns:76px 1fr;gap:0 12px;margin:10px 0 14px;padding:4px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);color:var(--ink);text-align:left}
+#mp h3{font:800 15px/1.3 var(--subf);margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}#mp .fn .lv{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#9aa3b5}#mp .fn .lv.ok{background:#22b573}#mp .fn .lv.fail{background:#e0a23a}#mp dd small{color:var(--sub);font-weight:500}
+#mp dl.stf{display:grid;grid-template-columns:82px 1fr;gap:0 12px;margin:10px 0 14px;padding:4px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);color:var(--ink);text-align:left}
 #mp dl.stf dt,#mp dl.stf dd{padding:9px 0;border-top:1px solid var(--line);background:none;border-radius:0}#mp dl.stf dt:first-of-type,#mp dl.stf dt:first-of-type+dd{border-top:0}
 #mp dl.stf dt{color:var(--sub);font-size:13px;font-weight:700}#mp dl.stf dd{font-weight:700;font-size:14.5px;line-height:1.55}
 html[data-theme=dark] #mp dl.stf{background:rgba(255,255,255,.06)}
@@ -3830,23 +3831,39 @@ drawPhone('');
 /* ── 의원 검색: [이름, 정당, 지역, 호실, 전화, 메일, 선수, [위원회], 열린국회정보 번호] ── */
 const CMN={운영:'국회운영위원회',법사:'법제사법위원회',정무:'정무위원회',재경:'재정경제기획위원회',교육:'교육위원회',과방:'과학기술정보방송통신위원회',외통:'외교통일위원회',국방:'국방위원회',행안:'행정안전위원회',문체:'문화체육관광위원회',농해수:'농림축산식품해양수산위원회',산중:'산업통상자원중소벤처기업위원회',보복:'보건복지위원회',기노:'기후에너지환경노동위원회',국토:'국토교통위원회',정보:'정보위원회',성가:'성평등가족위원회',예결:'예산결산특별위원회',연금:'연금개혁 특별위원회',초광역:'지방주도성장을 위한 초광역권전략산업특구 특별위원회',해국조:'순직 해병 수사 방해 및 사건 은폐 등의 진실규명을 위한 국정조사특별위원회'};
 const PCOL={더불어민주당:'#2D6CDF',국민의힘:'#E0403A',조국혁신당:'#16408F',개혁신당:'#F08A1C',진보당:'#C2185B',기본소득당:'#11A39A',사회민주당:'#E8743B',무소속:'#8A8F99'};
-/* 의원실이 직접 알려 준 보좌진 명단 (열린국회정보 번호 → [직급, 이름들]) */
-const STAFF={'4A067125':[['보좌관','김규범, 정효진'],['선임비서관','김관수, 장강빈'],['비서관','나유경, 손서현, 김상주, 유정희, 원이ෆ, 이하린']]};
 const pdot=p=>'<i class="pd" style="background:'+(PCOL[p]||'#8A8F99')+'"></i>';
 const mbHay=MEMS.map(r=>(r.slice(0,5).join(' ')+' '+r[3]+'호 '+r[6]+'선 '+(r[7]||[]).map(c=>c+'위 '+(CMN[c]||'')).join(' ')).toLowerCase());
 let mbParty='',mbSel=-1,mbLim=60;
 function drawMb(){const box=$('#ml');if(!box)return;const t=$('#mq').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const hit=MEMS.map((r,i)=>i).filter(i=>(!mbParty||MEMS[i][1]===mbParty)&&t.every(w=>same(w).some(v=>mbHay[i].includes(v))));
   box.innerHTML=hit.length?'<p class="lcnt">'+hit.length+'명</p><div class="mgrid">'+hit.slice(0,mbLim).map(i=>{const r=MEMS[i];return '<button type="button" class="mcard'+(i===mbSel?' on':'')+'" data-i="'+i+'"><b>'+esc(r[0])+'</b><span>'+pdot(r[1])+esc(r[1])+' · '+r[6]+'선</span><span>'+esc(r[2])+'</span><em>'+esc(r[3])+'호</em></button>'}).join('')+'</div>'+(hit.length>mbLim?'<button class="more" type="button">'+(hit.length-mbLim)+'명 더 보기</button>':''):'<p class="pnone">맞는 의원이 없습니다. 이름이나 지역을 줄여서 찾아 보세요.</p>'}
+/* 의원실에서 따로 알려 준 이름: 열린국회정보 명단의 지정한 이름 뒤에 끼워 넣는다 */
+const STAFF_ADD={'4A067125':{key:'SECRETARY2',after:'유정희',name:'원이ෆ'}};
+const mbLive={};
+function mbDl(r,L){const tel=(L&&L.TEL_NO)||r[4],t1=tel.split(/[,\/(]/)[0].replace(/~.*$/,'').replace(/\D/g,'');
+  const cm=L&&L.CMITS?L.CMITS.split(',').map(x=>x.trim()).filter(Boolean):(r[7]||[]).map(c=>CMN[c]||c);
+  const sun=L&&L.REELE_GBN_NM?L.REELE_GBN_NM+(L.UNITS?'('+L.UNITS+')':''):r[6]+'선';
+  const hp=L&&/^https?:\/\//.test(L.HOMEPAGE||'')?L.HOMEPAGE:'';
+  const em=(L&&L.E_MAIL?L.E_MAIL.trim():'')||r[5];
+  const st=k=>{let v=(L&&L[k]||'').trim();const a=STAFF_ADD[r[8]];if(a&&a.key===k&&L&&v){const p=v?v.split(',').map(x=>x.trim()):[];const i=p.indexOf(a.after);p.splice(i<0?p.length:i+1,0,a.name);v=p.join(', ')}return v};
+  const row=(k,v)=>v?'<dt>'+k+'</dt><dd>'+v+'</dd>':'';
+  return '<dl class="stf">'+row('정당',esc((L&&L.POLY_NM)||r[1]))+row('선거구',esc((L&&L.ORIG_NM)||r[2]))+row('소속위원회',cm.length?cm.map(esc).join('<br>'):'소속 위원회 없음')+row('당선횟수',esc(sun))+
+    row('사무실 전화','<a href="tel:'+t1+'">'+esc(tel)+'</a>')+row('사무실 호실',esc((L&&L.ASSEM_ADDR)||'의원회관 '+r[3]+'호'))+row('홈페이지',hp?'<a href="'+esc(hp)+'" target="_blank" rel="noopener">'+esc(hp)+'</a>':'')+
+    row('이메일',em.split(/[\s,]+/).filter(x=>x.includes('@')).map(x=>'<a href="mailto:'+esc(x)+'">'+esc(x)+'</a>').join('<br>')+(L&&r[5]&&!em.includes(r[5])?'<br><small>공용메일 '+esc(r[5])+'</small>':''))+
+    row('보좌관',esc(st('STAFF')))+row('선임비서관',esc(st('SECRETARY')))+row('비서관',esc(st('SECRETARY2')))+'</dl>'}
+function mbBody(i,L,state){const r=MEMS[i],note={load:'열린국회정보에서 최신 정보를 불러오는 중입니다.',ok:'열린국회정보에서 방금 불러온 내용입니다'+(L&&L._t?' ('+L._t+')':'')+'. 창을 열 때마다 새로 받습니다.',fail:'실시간 정보를 불러오지 못해 저장해 둔 내용(2026-12-30 기준)을 보여 줍니다. 보좌진 명단은 아래 단추로 확인하세요.'}[state];
+  return '<button type="button" class="x" aria-label="닫기">×</button><h2>'+esc(r[0])+'</h2><p class="who">'+pdot((L&&L.POLY_NM)||r[1])+esc((L&&L.POLY_NM)||r[1])+' · '+esc(L&&L.REELE_GBN_NM?L.REELE_GBN_NM:r[6]+'선')+'</p>'+
+    '<p class="room"><b>의원회관 '+esc(r[3])+'호</b><a href="#navi-hoe">국회 네비에서 위치 보기</a></p>'+mbDl(r,L)+
+    (STAFF_ADD[r[8]]&&L?'<p class="fn" style="margin-top:-4px">'+esc(STAFF_ADD[r[8]].name)+'은(는) 의원실에서 직접 넣은 이름입니다.</p>':'')+
+    '<a class="btn" href="https://open.assembly.go.kr/portal/assm/memberPage.do?monaCd='+esc(r[8])+'" target="_blank" rel="noopener">대표발의 법률안 보기</a>'+
+    '<p class="fn"><span class="lv '+state+'"></span>'+note+'</p><p class="fn">출처: 열린국회정보 · 현직 / 현재 정당 기준. 대표발의 법률안 처리 결과의 대안반영폐기·수정안반영폐기는 법안 내용이 위원회 대안이나 수정안에 반영된 것으로, 부결이 아닙니다.</p>'}
 function showMb(i){mbSel=i;const p=$('#mp'),r=MEMS[i];if(!r){p.hidden=true;drawMb();return}
-  const tel=r[4].replace(/~.*$/,'').replace(/\D/g,''),cm=(r[7]||[]).map(c=>'<li>'+esc(CMN[c]||c)+'</li>').join('');
-  p.innerHTML='<button type="button" class="x" aria-label="닫기">×</button><h2>'+esc(r[0])+'</h2><p class="who">'+pdot(r[1])+esc(r[1])+' · '+r[6]+'선<br>'+esc(r[2])+'</p>'+
-    '<p class="room"><b>의원회관 '+esc(r[3])+'호</b><a href="#navi-hoe">국회 네비에서 위치 보기</a></p>'+
-    '<dl><dt>위원회</dt><dd>'+(cm?'<ul>'+cm+'</ul>':'소속 위원회 없음')+'</dd><dt>전화</dt><dd><a href="tel:'+tel+'">'+esc(r[4])+'</a></dd><dt>이메일</dt><dd><a href="mailto:'+esc(r[5])+'">'+esc(r[5])+'</a></dd></dl>'+
-    (STAFF[r[8]]?'<h3>보좌진</h3><dl class="stf">'+STAFF[r[8]].map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl><p class="fn" style="margin-top:-6px">이 명단은 의원실에서 직접 넣었습니다.</p>':'')+
-    '<a class="btn" href="https://open.assembly.go.kr/portal/assm/memberPage.do?monaCd='+esc(r[8])+'" target="_blank" rel="noopener">'+(STAFF[r[8]]?'대표발의 법률안 보기':'보좌진 · 대표발의 법률안 보기')+'</a>'+
-    '<p class="fn">보좌진 명단과 대표발의 법률안은 열린국회정보의 의원 페이지에서 엽니다. 처리 결과의 대안반영폐기·수정안반영폐기는 법안 내용이 위원회 대안이나 수정안에 반영된 것으로, 부결이 아닙니다.</p>';
-  p.hidden=false;drawMb();if(innerWidth<1024)p.scrollIntoView({block:'start',behavior:'smooth'})}
+  p.innerHTML=mbBody(i,null,'load');p.hidden=false;drawMb();if(innerWidth<1024)p.scrollIntoView({block:'start',behavior:'smooth'});
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),7000);
+  fetch('https://open.assembly.go.kr/portal/openapi/nwvrqwxyaytdsfvhu?Type=json&pIndex=1&pSize=5&MONA_CD='+encodeURIComponent(r[8]),{signal:ac.signal,cache:'no-store'}).then(x=>x.json()).then(o=>{
+    const k=o&&o.nwvrqwxyaytdsfvhu,L=k&&k[1]&&k[1].row&&k[1].row.find(q=>q.MONA_CD===r[8]);if(!L)throw 0;
+    const d=new Date();L._t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');mbLive[r[8]]=L;if(mbSel===i)p.innerHTML=mbBody(i,L,'ok')
+  }).catch(()=>{if(mbSel===i)p.innerHTML=mbBody(i,mbLive[r[8]]||null,mbLive[r[8]]?'ok':'fail')}).finally(()=>clearTimeout(tm))}
 function openMb(name,room){const i=MEMS.findIndex(r=>r[0]===name&&(!room||r[3]===String(room)));const j=i<0?MEMS.findIndex(r=>r[0]===name):i;if($('#mq')){$('#mq').value=name||'';mbParty='';$$('#mc button').forEach((b,k)=>b.classList.toggle('on',!k));mbLim=60}showMb(j)}
 if($('#ml')){const ps=[...new Set(MEMS.map(r=>r[1]))].sort((a,b)=>MEMS.filter(r=>r[1]===b).length-MEMS.filter(r=>r[1]===a).length);
   $('#mc').innerHTML=['전체',...ps].map((c,i)=>'<button type="button"'+(i?'':' class="on"')+' data-c="'+esc(i?c:'')+'">'+(i?pdot(c):'')+esc(c)+(i?' <small>'+MEMS.filter(r=>r[1]===c).length+'</small>':'')+'</button>').join('');
