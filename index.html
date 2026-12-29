@@ -3294,12 +3294,16 @@ D.liaison.forEach(r=>IDX.push({id:'liaison',t:r[1]+' · '+r[2],g:'대국회 담�
 D.eng.forEach(r=>IDX.push({id:'eng',t:r[0],g:'영문 표기집 · '+r[2],x:r[1],l:(r[0]+' '+r[1]).toLowerCase(),ph:r[0],lv:'eng'}));
 function hi(s,t){let o=esc(s);t.forEach(x=>{if(!x)return;const re=new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');o=o.replace(re,m=>'<mark>'+m+'</mark>')});return o}
 function snip(x,t){const lx=x.toLowerCase();let i=-1;for(const w of t){i=lx.indexOf(w);if(i>=0)break}if(i<0)i=0;const a=Math.max(0,i-28);return (a>0?'…':'')+x.slice(a,a+110)+(x.length>a+110?'…':'')}
+/* 같은 뜻으로 쓰는 말: 어느 쪽으로 찾아도 함께 나온다. 묶음을 늘리려면 아래 줄에 추가 */
+const SAME=[['공동발의','공발']];
+function same(w){const o=[w];SAME.forEach(g=>g.forEach(a=>{if(w.includes(a))g.forEach(b=>{if(b!==a){const v=w.split(a).join(b);if(!o.includes(v))o.push(v)}})}));return o}
 function drawFind(){
   const q=$('#fq').value.trim(),t=q.toLowerCase().split(/\s+/).filter(Boolean),box=$('#fres');
   if(!t.length){box.innerHTML='<p>자주 찾는 말</p><div class="sug">'+['팩스','공동발의','주차','회의실','인증서','보안USB','셔틀버스','증명서','보도자료','의안과','스캔','복호화'].map(w=>'<button type="button">'+w+'</button>').join('')+'</div>';return}
-  const hit=IDX.filter(e=>t.every(w=>e.l.includes(w))).map(e=>({e,s:(t.every(w=>e.t.toLowerCase().includes(w))?2:0)+(e.ph?0:1)})).sort((a,b)=>b.s-a.s).slice(0,40);
+  const alt=t.map(same),tt=[...new Set(alt.flat())],also=tt.filter(w=>!t.includes(w));
+  const hit=IDX.filter(e=>alt.every(ws=>ws.some(w=>e.l.includes(w)))).map(e=>{const tl=e.t.toLowerCase();return {e,s:(alt.every(ws=>ws.some(w=>tl.includes(w)))?2:0)+(e.ph?0:1)}}).sort((a,b)=>b.s-a.s).slice(0,40);
   const u='https://www.assembly.go.kr/portal/signl/search/search.do?query='+encodeURIComponent(q);
-  box.innerHTML=(hit.length?'<p>이 사이트에서 '+hit.length+'건</p>'+hit.map(({e})=>'<a class="r" href="#'+e.id+'"'+(e.ph?' data-ph="'+esc(e.ph)+'"':'')+(e.lv?' data-lv="'+e.lv+'"':'')+'><small>'+esc(e.g)+'</small><b>'+hi(e.t,t)+'</b><span>'+hi(e.ph?e.x:snip(e.x,t),t)+'</span></a>').join(''):'<p>이 사이트에는 "'+esc(q)+'"에 맞는 내용이 없습니다. 낱말을 줄여 보세요.</p>')+
+  box.innerHTML=(hit.length?'<p>이 사이트에서 '+hit.length+'건'+(also.length?' · 같은 말 "'+esc(also.join(', '))+'"도 함께 찾았습니다':'')+'</p>'+hit.map(({e})=>'<a class="r" href="#'+e.id+'"'+(e.ph?' data-ph="'+esc(e.ph)+'"':'')+(e.lv?' data-lv="'+e.lv+'"':'')+'><small>'+esc(e.g)+'</small><b>'+hi(e.t,tt)+'</b><span>'+hi(e.ph?e.x:snip(e.x,tt),tt)+'</span></a>').join(''):'<p>이 사이트에는 "'+esc(q)+'"에 맞는 내용이 없습니다. 낱말을 줄여 보세요.</p>')+
     '<a class="ext" href="'+u+'" target="_blank" rel="noopener">국회 통합검색에서 "'+esc(q)+'" 찾기 →</a>';
 }
 function openFind(q){$('#find').classList.add('on');const i=$('#fq');if(q!=null)i.value=q;drawFind();i.focus()}
