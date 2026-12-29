@@ -479,6 +479,9 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <li>부부공무원 등 가족공무원은 <b>상대방의 동의서</b>를 붙입니다. 정해진 서식은 없고, 상대방이 수당 수령에 동의한다는 뜻을 자필로 적고 서명 또는 날인하면 됩니다.</li>
       <li>신청일 이전의 수당을 소급 신청하면 그 내용을 신고서 기타란에 적습니다.</li>
     </ul>
+    <div class="go"><a class="btn dl" href="files/new-hire-forms.hwp" download="신규임용_서류.hwp">양식 내려받기 (한글)</a></div>
+    <p class="note dlmsg" hidden></p>
+    <p class="note">신규임용 서류 묶음입니다. 임명요청서, 가족 채용 제한 여부 확인서, 친족관계신고서, 선서, 서약서, 고용보험 가입 확인서·신청서, 교육필증제출유예신청서가 한 파일에 들어 있습니다.</p>
     <h3>제출방법</h3>
     <ul class="dash">
       <li>운영지원과 지출담당에 <b>방문</b>(본관 735호)하거나 <b>팩스</b>(6788-3700)로 냅니다.</li>
@@ -599,6 +602,9 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <li>데이터를 잠시 옮기는 장치이고 고장 우려가 있으니, 망 사이 자료 이동 용도로만 씁니다.</li>
       <li>보안USB 안의 문서를 열어 편집하는 중에 망을 전환하면 <span class="k">문서가 손실</span>될 수 있습니다.</li>
     </ul>
+    <div class="go"><a class="btn dl" href="files/gpki-application.hwp" download="행망인증서_신청서.hwp">양식 내려받기 (한글)</a></div>
+    <p class="note dlmsg" hidden></p>
+    <p class="note">행정전자서명 인증서 신청서(개인용)입니다. 신규 발급은 원본을 디지털운영담당관실(본청 751호, 내선 2060)에 내고, 재발급은 팩스 02-6788-3378로 보냅니다. 발급 순서는 <a href="#account-gpki">계정·인증서의 행정전자서명(GPKI) 인증서</a>에 있습니다.</p>
     <div class="ask"><b>문의</b><span>국회사이버안전센터 <i>6788-3131</i></span></div>
   </div>
   <div class="sec" id="pc-3"><h2>문서 암호화와 복호화 <em>5.3</em></h2>
@@ -3625,7 +3631,10 @@ html[data-theme=dark] .nvm a.on{background:#EFEDE8;color:#141414}
 #mp .room b{font:800 17px/1.2 var(--subf);background:var(--hlm);padding:0 2px}#mp .room a{font-size:13px;font-weight:700}
 #mp dl{display:grid;grid-template-columns:64px 1fr;gap:10px 12px;margin:16px 0;font-size:14.5px;line-height:1.55}
 #mp dt{color:var(--sub);font-size:13px;padding-top:1px}#mp dd{margin:0;overflow-wrap:anywhere}#mp dd ul{margin:0;padding:0;list-style:none}#mp dd a{font-weight:700}
-#mp h3{font:800 15px/1.3 var(--subf);margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}#mp dl.st{margin:10px 0 14px;grid-template-columns:76px 1fr}
+#mp h3{font:800 15px/1.3 var(--subf);margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}#mp dl.stf{display:grid;grid-template-columns:76px 1fr;gap:0 12px;margin:10px 0 14px;padding:4px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);color:var(--ink);text-align:left}
+#mp dl.stf dt,#mp dl.stf dd{padding:9px 0;border-top:1px solid var(--line);background:none;border-radius:0}#mp dl.stf dt:first-of-type,#mp dl.stf dt:first-of-type+dd{border-top:0}
+#mp dl.stf dt{color:var(--sub);font-size:13px;font-weight:700}#mp dl.stf dd{font-weight:700;font-size:14.5px;line-height:1.55}
+html[data-theme=dark] #mp dl.stf{background:rgba(255,255,255,.06)}
 #mp .btn{display:inline-flex;margin-top:2px}#mp .fn{margin:14px 0 0;font-size:12.5px;line-height:1.6;color:var(--sub)}
 @media (max-width:1023px){.mwrap{grid-template-columns:minmax(0,1fr)}#mp{position:relative;top:0;order:-1;scroll-margin-top:80px}.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #bus .pfind,#tv .pfind{position:static}
@@ -3834,7 +3843,7 @@ function showMb(i){mbSel=i;const p=$('#mp'),r=MEMS[i];if(!r){p.hidden=true;drawM
   p.innerHTML='<button type="button" class="x" aria-label="닫기">×</button><h2>'+esc(r[0])+'</h2><p class="who">'+pdot(r[1])+esc(r[1])+' · '+r[6]+'선<br>'+esc(r[2])+'</p>'+
     '<p class="room"><b>의원회관 '+esc(r[3])+'호</b><a href="#navi-hoe">국회 네비에서 위치 보기</a></p>'+
     '<dl><dt>위원회</dt><dd>'+(cm?'<ul>'+cm+'</ul>':'소속 위원회 없음')+'</dd><dt>전화</dt><dd><a href="tel:'+tel+'">'+esc(r[4])+'</a></dd><dt>이메일</dt><dd><a href="mailto:'+esc(r[5])+'">'+esc(r[5])+'</a></dd></dl>'+
-    (STAFF[r[8]]?'<h3>보좌진</h3><dl class="st">'+STAFF[r[8]].map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl><p class="fn" style="margin-top:-6px">이 명단은 의원실에서 직접 넣었습니다.</p>':'')+
+    (STAFF[r[8]]?'<h3>보좌진</h3><dl class="stf">'+STAFF[r[8]].map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl><p class="fn" style="margin-top:-6px">이 명단은 의원실에서 직접 넣었습니다.</p>':'')+
     '<a class="btn" href="https://open.assembly.go.kr/portal/assm/memberPage.do?monaCd='+esc(r[8])+'" target="_blank" rel="noopener">'+(STAFF[r[8]]?'대표발의 법률안 보기':'보좌진 · 대표발의 법률안 보기')+'</a>'+
     '<p class="fn">보좌진 명단과 대표발의 법률안은 열린국회정보의 의원 페이지에서 엽니다. 처리 결과의 대안반영폐기·수정안반영폐기는 법안 내용이 위원회 대안이나 수정안에 반영된 것으로, 부결이 아닙니다.</p>';
   p.hidden=false;drawMb();if(innerWidth<1024)p.scrollIntoView({block:'start',behavior:'smooth'})}
@@ -4048,6 +4057,14 @@ if(navigator.standalone)document.documentElement.classList.add('standalone');
 /* 어두운 화면 켜고 끄기. 고른 값은 이 브라우저에만 기억한다 */
 $$('[data-thm]').forEach(b=>b.addEventListener('click',()=>{const r=document.documentElement,d=r.dataset.theme==='dark';if(d)delete r.dataset.theme;else r.dataset.theme='dark';try{localStorage.setItem('atoz-theme',d?'light':'dark')}catch(e){}}));
 /* 주차 양식 내려받기: 일반 웹사이트에서는 링크 그대로, 아티팩트 안에서는 저장 창을 거친다 */
+/* 양식 내려받기: 클로드 화면에서는 파일을 받아 저장 창으로 넘긴다 (홈페이지에서는 일반 내려받기) */
+if(window.claude){let DL2=null;try{DL2=window.claude.use('downloads')}catch(e){}
+  document.addEventListener('click',async e=>{const a=e.target.closest('a.dl');if(!a)return;e.preventDefault();const go=a.closest('.go'),msg=go&&go.nextElementSibling&&go.nextElementSibling.classList.contains('dlmsg')?go.nextElementSibling:null;
+    const say=t=>{if(msg){msg.hidden=false;msg.textContent=t}};
+    let dl=null;try{dl=await Promise.race([DL2,new Promise(r=>setTimeout(()=>r(null),4000))])}catch(_){}
+    if(!dl){say('이 화면에서는 파일을 내려받을 수 없습니다. 홈페이지(legislativestaffmanual.com)에서 받아 주세요.');return}
+    try{const u=new Uint8Array(await (await fetch(a.getAttribute('href'))).arrayBuffer());await dl.save({filename:a.getAttribute('download')||'form.hwp',data:u});if(msg)msg.hidden=true}
+    catch(err){if(!err||err.code!=='declined')say('파일을 저장하지 못했습니다. 홈페이지(legislativestaffmanual.com)에서 받아 주세요.')}})}
 if(window.claude&&window.PFORM){let DLp=null;try{DLp=window.claude.use('downloads')}catch(e){}
   $('#pfDl').addEventListener('click',async e=>{e.preventDefault();const msg=$('#pfMsg');const say=t=>{msg.hidden=false;msg.textContent=t};
     let dl=null;try{dl=await Promise.race([DLp,new Promise(r=>setTimeout(()=>r(null),4000))])}catch(e){}
