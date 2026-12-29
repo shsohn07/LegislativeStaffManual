@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>국회 네비 - 본청·의원회관·경내 길찾기</title>
+<meta name="claude:search" content="국회 경내 길찾기 도구. 본청(국회의사당 본관)과 의원회관의 호실·의원실, 경내 건물과 출입문·지하철 출구를 검색해 고르면 승강기, 층별 복도, 지하통로와 야외 동선을 구간별로 약식 평면도 위에 안내한다. 의원 이름으로 의원실을 찾을 수 있고 건물을 돌려 보는 3D 약도와 방문 체크리스트가 있다. 연회색 바탕에 둥근 흰 카드와 남색 알약 단추를 쓴 부드러운 단계형 화면. 국회 네비, 의원회관 네비, 본청 네비, 실내 내비게이션.">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+/* 부드러운 카드형 테마: 연회색 바탕 + 둥근 흰 카드 + 남색 알약 단추. 주황은 '가야 할 곳'에만 쓴다 */
+:root{color-scheme:light;--bg:#e9ecf2;--card:#ffffff;--card2:#f3f5f9;--ink:#1b2233;--sub:#636b80;--line:#e3e6ee;--pri:#13264f;--pri-ink:#fff;--pri-soft:#e9edf6;--room:#f1f3f7;--room-named:#ffffff;--room-line:#d5dae5;--dest:#d9620c;--dest-ink:#b34b08;--dest-soft:#fdeadb;--warn:#7a4f00;--warn-bg:#fff1cf;--corr:#ffffff;--map:#e6e9f0;--r:18px;--sh:0 14px 34px rgba(19,38,79,.08),0 2px 6px rgba(19,38,79,.04);--sh-s:0 4px 12px rgba(19,38,79,.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-text-size-adjust:100%;padding-bottom:140px;word-break:keep-all;overflow-wrap:anywhere;caret-color:var(--pri);accent-color:var(--pri)}
+::selection{background:var(--pri);color:#fff}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;transition:background .15s,box-shadow .15s,transform .1s}
+button:active:not(:disabled){transform:scale(.98)}
+:focus-visible{outline:3px solid var(--dest);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 14px}
+.ic{width:20px;height:20px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 머리글·진행 */
+header{padding:16px 14px 10px;display:flex;align-items:center;gap:12px;max-width:680px;margin:0 auto}
+.logo{flex:none;width:44px;height:44px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px rgba(19,38,79,.28)}
+.logo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+header h1{font-size:20px;font-weight:800;margin-right:auto;line-height:1.25;letter-spacing:-.02em}
+header h1 small{display:block;font-size:13px;color:var(--sub);font-weight:500;letter-spacing:0}
+#btnMap{border:0;background:var(--card);box-shadow:var(--sh-s);border-radius:999px;min-height:44px;padding:0 18px;font-size:15px;font-weight:700;color:var(--pri);white-space:nowrap}
+#btnMap:hover{background:var(--pri-soft)}
+.prog{padding-top:6px}
+.prog .t{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--sub);margin:0 6px 8px;font-variant-numeric:tabular-nums}
+.bars{display:flex;gap:6px;margin:0 4px}.bars i{flex:1;height:6px;border-radius:99px;background:#d6dbe6}.bars i.past{background:#8492b3}.bars i.on{background:var(--pri)}
+
+/* 단계 화면: 한 단계가 카드 한 장 */
+.step{display:none}.step.on{display:block}
+.step,#atlas{background:var(--card);border-radius:28px;box-shadow:var(--sh);padding:26px 20px 24px;margin-top:18px}
+.step[data-name="경로 확인"]{background:none;box-shadow:none;padding:0;border-radius:0}
+.step[data-name="경로 확인"]>h2{margin:26px 6px 16px}
+.step[data-name="경로 확인"]>.sub{margin:22px 6px 2px}
+.step h2,#atlas h2{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.3;text-wrap:balance}
+.lead{font-size:15px;color:var(--sub);margin:6px 0 22px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.opts.one{grid-template-columns:1fr;gap:8px}
+.opt{text-align:left;background:var(--card2);border:0;border-radius:var(--r);padding:14px 16px;min-height:56px;font-weight:700;font-size:16px}
+.opt small{display:block;font-weight:400;font-size:13px;color:var(--sub);margin-top:2px}
+.opt:hover{background:var(--pri-soft)}
+.opt[aria-checked=true]{background:var(--pri);color:var(--pri-ink);box-shadow:0 10px 20px rgba(19,38,79,.26)}.opt[aria-checked=true] small{color:#d5dcee}
+.sub{font-size:15px;font-weight:800;margin:4px 0 10px}
+.inp{width:100%;min-height:54px;padding:12px 18px;border:1.5px solid transparent;border-radius:var(--r);background-color:var(--card2);font-size:16px}
+.inp:focus{outline:none;border-color:var(--pri);background-color:#fff;box-shadow:0 0 0 4px var(--pri-soft)}
+.inp::placeholder{color:#7a8296}
+.hint{font-size:13px;color:var(--sub);margin:8px 4px 12px}
+.sug{border-radius:var(--r);max-height:264px;overflow:auto;display:none;background:var(--card);box-shadow:var(--sh);margin-top:8px;padding:2px 14px}
+.pick{border-radius:var(--r);background:var(--card2);max-height:336px;overflow:auto;margin-top:14px;padding:2px 14px}
+.sug button,.pick button{display:flex;gap:12px;width:100%;min-height:50px;align-items:baseline;text-align:left;padding:12px 2px;border:0;border-bottom:1px dashed #d3d8e4;background:none;font-size:15px;border-radius:0}
+.sug button:hover,.pick button:hover{color:var(--pri)}
+.sug button:last-child,.pick button:last-child{border-bottom:0}
+.sug b,.pick b{flex:0 0 66px;font-weight:700;font-variant-numeric:tabular-nums}
+.sug small,.pick small{font-size:12px;color:var(--sub);margin-left:auto;white-space:nowrap}
+.sug i,.pick i{display:block;font-style:normal;font-size:12px;color:var(--sub)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card2);border-radius:999px;padding:5px;margin-bottom:16px}
+.seg button{border:0;border-radius:999px;background:none;padding:8px 6px;min-height:44px;font-weight:600;font-size:15px;color:var(--sub)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-selected=true]{background:var(--card);color:var(--pri);font-weight:800;box-shadow:var(--sh-s)}
+.add,.copy,.next{width:100%;min-height:52px;padding:11px 14px;border-radius:999px;border:0;background:var(--pri-soft);color:var(--pri);font-weight:700;font-size:16px}
+.add:hover,.copy:hover,.next:hover{background:#dbe2f1}
+.lhead{display:flex;justify-content:space-between;align-items:center;margin-top:22px;font-size:16px;font-weight:800}
+.lhead em{font-style:normal;color:var(--dest-ink)}
+.lhead button{border:0;background:var(--card2);border-radius:999px;min-height:36px;padding:0 14px;font-size:13px;font-weight:600;color:var(--sub)}
+.dlist li{list-style:none;display:flex;align-items:center;gap:12px;background:var(--card2);border-radius:16px;padding:8px 8px 8px 12px;margin-top:8px;min-height:56px;font-size:15px;font-weight:600}
+.dlist .n{flex:0 0 32px;height:32px;border-radius:11px;background:var(--dest-soft);color:var(--dest-ink);font-size:14px;font-weight:800;display:grid;place-items:center}
+.dlist li button{margin-left:auto;border:0;background:var(--card);box-shadow:var(--sh-s);border-radius:50%;color:var(--sub);width:40px;height:40px;flex:none}
+.dlist li button:hover{color:var(--ink)}
+.dlist .none{background:none;border:1.5px dashed #cdd3df;justify-content:center;color:var(--sub);font-weight:400}
+.old{font-size:12px;color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:1px 6px;margin-left:5px;white-space:nowrap}
+.sum{background:var(--card2);border-radius:var(--r);padding:2px 16px;margin-bottom:24px}
+.sum div{display:flex;gap:14px;align-items:center;min-height:56px;border-bottom:1px dashed #d3d8e4;font-size:15px}
+.sum div:last-child{border-bottom:0}
+.sum span{color:var(--sub);flex:0 0 34px;font-size:13px}.sum b{font-weight:700}
+.sum button{margin-left:auto;border:0;background:var(--card);box-shadow:var(--sh-s);border-radius:999px;min-height:36px;padding:0 14px;color:var(--pri);font-size:13px;font-weight:700;white-space:nowrap}
+
+/* 경로: 남색 머리 카드 + 순서 */
+.box{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:18px 20px;margin:0 0 14px}
+.box.route{padding:0 0 20px;overflow:hidden}
+.now{background:var(--pri);color:#fff;padding:18px 20px 0;display:flex;gap:10px;align-items:baseline}
+.now i{display:none}.now>div{display:flex;gap:10px;align-items:baseline}
+.now small{font-size:13px;color:#cfd7ea;white-space:nowrap}.now b{font-size:15px;font-weight:600}
+.nav{background:var(--pri);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px 20px;border-radius:0 0 26px 26px;margin-bottom:10px}
+.nav div{flex:1;min-width:0;padding-left:8px;order:-1}
+.nav em{font-style:normal;font-size:13px;color:#cfd7ea;font-variant-numeric:tabular-nums}
+.nav b{display:block;font-size:22px;line-height:1.3;font-weight:800;letter-spacing:-.02em}
+.nav small{font-size:13px;color:#cfd7ea}
+.nav button{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff}
+.nav button:hover:not(:disabled){background:rgba(255,255,255,.26)}.nav button:disabled{opacity:.35;cursor:default}
+.rsteps{list-style:none;font-size:15px;margin:0 20px 14px}
+.rsteps li{position:relative;display:flex;align-items:center;min-height:64px;padding:10px 0 10px 54px;border-bottom:1px dashed #d3d8e4}
+.rsteps li::before{content:"";position:absolute;left:0;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:13px;background:var(--pri-soft)}
+.rsteps li::after{content:"";position:absolute;left:9px;top:50%;margin-top:-11px;width:22px;height:22px;background:var(--pri);-webkit-mask:var(--i) center/22px no-repeat;mask:var(--i) center/22px no-repeat}
+.rsteps li.arr{font-weight:800;color:var(--dest-ink);border-bottom:0}.rsteps li.arr::before{background:var(--dest)}.rsteps li.arr::after{background:#fff}
+.box.route>.hint{margin:0 20px 12px}
+.box.route .next{width:calc(100% - 40px);margin:0 20px;display:block}
+[data-i=walk]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='13' cy='4' r='1.6'/%3E%3Cpath d='M12.5 8.5 11 14l3.5 3 1 5M11 14l-1.5 4L7 21.5M12.5 8.5 8.5 10 7 13.500M12.500 8.500 15 11.500l3 1'/%3E%3C/svg%3E")}
+[data-i=out]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21v-9M12 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12M12 15l2.500-2.500M5 21h14'/%3E%3C/svg%3E")}
+[data-i=door]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 21V3h12v18M3 21h18M14.500 12v.5'/%3E%3C/svg%3E")}
+[data-i=tunnel]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21V12a9 9 0 0 1 18 0v9M8 21v-8a4 4 0 0 1 8 0v8M2 21h20'/%3E%3C/svg%3E")}
+[data-i=lift]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3h16v18H4zM8.500 10 12 6.500l3.500 3.500M8.500 14l3.500 3.500 3.500-3.500'/%3E%3C/svg%3E")}
+[data-i=pin]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21.500s7-6.300 7-11.500a7 7 0 0 0-14 0c0 5.200 7 11.500 7 11.500z'/%3E%3Ccircle cx='12' cy='10' r='2.500'/%3E%3C/svg%3E")}
+.eta small{font-size:13px;color:var(--sub);display:block}.eta b{display:block;font-size:26px;font-weight:800;color:var(--pri);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0}
+.copy{margin-bottom:14px;background:var(--card);box-shadow:var(--sh-s)}
+.flabel{display:inline-block;background:var(--pri);color:#fff;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700;margin:14px 0 8px}
+.mapbox{overflow-x:auto;border-radius:22px;background:var(--map);margin-bottom:6px;box-shadow:var(--sh)}
+#atlas .mapbox{box-shadow:none}
+.mapbox svg{display:block;width:100%;min-width:1000px;height:auto}
+.mapbox.outmap svg{min-width:640px}
+details.box summary{font-weight:800;font-size:15px;cursor:pointer;min-height:28px}
+details ol{margin:12px 0 0 22px;font-size:14px}details li{margin-bottom:10px}
+.chk>b{font-size:15px;font-weight:800}
+.chk label{display:flex;gap:12px;align-items:center;min-height:50px;border-bottom:1px dashed #d3d8e4;font-size:15px}.chk label:last-child{border-bottom:0}.chk input{width:22px;height:22px;flex:none}
+.chk input:checked+span{text-decoration:line-through;color:var(--sub)}
+
+/* 3D 약도 */
+.v3{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(#ffffff,#f1f3f8);margin-bottom:14px;box-shadow:var(--sh)}
+#atlas .v3{box-shadow:none;background:var(--card2)}
+.v3 canvas{display:block;width:100%;touch-action:pan-y;cursor:grab}
+.v3badge{position:absolute;left:12px;top:12px;max-width:calc(100% - 90px);font-size:12px;color:var(--sub);background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;box-shadow:var(--sh-s)}
+.v3b{position:absolute;left:12px;top:50px;display:flex;gap:6px}
+.v3b button{border:0;background:#fff;box-shadow:var(--sh-s);border-radius:999px;min-height:38px;padding:0 14px;font-size:13px;font-weight:700;color:var(--pri)}
+.v3b button[aria-pressed=true]{background:var(--pri);color:#fff}
+.v3floors{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:2px;background:#fff;border-radius:18px;padding:5px;box-shadow:var(--sh-s);max-height:calc(100% - 20px);overflow:auto}
+.v3floors button{border:0;background:none;border-radius:13px;min-width:46px;min-height:34px;padding:0 8px;font-size:13px;font-weight:700;flex:none}
+.v3floors button small{font-size:11px;font-weight:600;margin-left:1px}
+.v3floors button:hover{background:var(--pri-soft)}
+.v3floors button[aria-pressed=true]{background:var(--pri);color:#fff}
+.v3zoom{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.v3zoom button{border:0;background:#fff;box-shadow:var(--sh-s);border-radius:50%;width:44px;height:44px;color:var(--pri)}
+.v3zoom button:hover{background:var(--pri-soft)}
+
+/* 평면도: 회색 바탕에 흰 길, 남색 동선 */
+svg text{font-family:inherit;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.r{fill:var(--room);stroke:var(--room-line);stroke-width:1;rx:6px}.r.named{fill:var(--room-named);stroke:#c9cfdd}.r.door{fill:none;stroke-dasharray:4 3}
+.r.dest{fill:var(--dest);stroke:var(--dest)}.r.dest+text{fill:#fff;font-weight:700}.r.from{fill:var(--pri);stroke:var(--pri)}.r.from+text{fill:var(--pri-ink);font-weight:700}
+g.room{cursor:pointer}g.room:hover .r:not(.dest):not(.from){fill:#dbe2f1}
+.corr{stroke:var(--corr);stroke-width:16;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.void{fill:none;stroke:var(--room-line);stroke-width:1}.ev{fill:#f5a700;stroke:#fff;stroke-width:2}
+.path{stroke:var(--pri);stroke-width:7;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 5px rgba(19,38,79,.35))}
+.halo{fill:var(--pri);opacity:.2;transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite}
+.me{fill:var(--pri);stroke:#fff;stroke-width:3.5}.end{fill:#fff;stroke:var(--dest);stroke-width:4.5}
+@keyframes pulse{0%{transform:scale(.55);opacity:.38}100%{transform:scale(1.35);opacity:0}}
+.dir{font-size:15px;font-weight:700;fill:var(--sub)}.note{font-size:14px;fill:var(--sub)}
+.zone{font-size:26px;font-weight:800}
+.road{stroke:#fff;stroke-width:10;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bldg{fill:#fff;stroke:none;rx:12px;filter:drop-shadow(0 4px 7px rgba(19,38,79,.13))}
+.pin{fill:#fff;stroke:var(--pri);stroke-width:2}.pin.dest{fill:var(--dest);stroke:#fff;stroke-width:3}.pin.from{fill:var(--pri);stroke:#fff;stroke-width:3}
+
+/* 안내도 */
+#atlas{display:none}#atlas h2{margin-bottom:16px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.tabs button{flex:1 0 auto;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--card2);font-size:14px;font-weight:600;color:var(--sub)}
+.tabs button:hover{background:var(--pri-soft)}
+.tabs button[aria-selected=true]{background:var(--pri);color:var(--pri-ink);font-weight:800}
+.about{font-size:13px;color:var(--sub);margin-top:22px}.about p{margin-bottom:8px}.about b{color:var(--ink)}.about strong{color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:1px 6px}
+
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -10px 34px rgba(19,38,79,.12);padding:10px 0 16px;z-index:5}
+footer .wrap{display:flex;gap:10px;flex-wrap:wrap;padding:0 18px}
+footer p{flex:0 0 100%;font-size:13px;color:var(--sub);min-height:20px;text-align:center}
+.back,.cta{min-height:54px;border-radius:999px;font-size:16px;font-weight:800;border:0}
+.back{padding:0 22px;background:var(--card2)}.back:hover{background:var(--pri-soft)}
+.cta{flex:1;padding:0 14px;background:var(--pri);color:var(--pri-ink);box-shadow:0 10px 22px rgba(19,38,79,.3)}.cta:hover:not(:disabled){background:#0c1a38}.cta:disabled{background:#dfe3ea;color:#5f6676;cursor:default;box-shadow:none}
+@media (max-width:420px){.step h2,#atlas h2{font-size:23px}.opt{padding:13px 12px}.step,#atlas{padding:22px 16px 20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14.500a6 6 0 0 1 12 0"/><path d="M4.500 18h15"/></svg></span><h1>국회 네비 <small>본청 · 의원회관 · 경내</small></h1><button id="btnMap">안내도</button></header>
+<div class="prog"><div class="wrap"><div class="t"><span id="pName">출발지</span><span id="pNum">1 / 4</span></div><div class="bars" id="bars"><i></i><i></i><i></i><i></i></div></div></div>
+
+<main class="wrap">
+<section class="step on" data-name="출발지">
+  <h2>어디에서 출발하나요?</h2><p class="lead">출입구·외부 지점 또는 지금 계신 호실을 선택해 주세요.</p>
+  <div class="opts" role="radiogroup" id="startMode"><button class="opt" role="radio" data-v="door" aria-checked="true">출입구·외부에서</button><button class="opt" role="radio" data-v="room" aria-checked="false">호실에서</button></div>
+  <div id="doorBox"><select class="inp" id="doorSel" aria-label="출발 지점"></select><p class="hint">건물 출입구, 국회 출입문, 지하철 출구, 경내 건물 중에서 고르세요.</p></div>
+  <div id="roomBox" style="display:none"><p class="sub">지금 계신 호실</p><input class="inp" id="sq" aria-label="지금 계신 호실" autocomplete="off" placeholder="예: 회관 701, 이광재, 예결위"><div class="sug" id="ssug"></div><p class="hint" id="sNow"></p></div>
+</section>
+
+<section class="step" data-name="방문할 곳">
+  <h2>어디를 방문할까요?</h2><p class="lead">호수, 의원 이름, 부서, 건물 이름으로 찾아 여러 곳을 추가할 수 있어요.</p>
+  <div class="seg" role="tablist" id="dtab"><button role="tab" data-v="search" aria-selected="true">호수·이름 검색</button><button role="tab" data-v="group" aria-selected="false">층·위원회별 선택</button></div>
+  <div id="tSearch"><input class="inp" id="q" aria-label="방문할 곳 검색" autocomplete="off" placeholder="예: 701, 이광재, 의안과, 도서관"><div class="sug" id="sug"></div><p class="hint">여러 호수는 "회관 701, 본청 637"처럼 쉼표로 구분해 추가하세요.</p><button class="add" id="addBtn">추가</button><p class="hint" id="addMsg"></p></div>
+  <div id="tGroup" style="display:none"><select class="inp" id="grp" aria-label="층·위원회"></select><div class="pick" id="pick"></div></div>
+  <div class="lhead"><span>방문할 곳 <em id="cnt">0</em>곳</span><button id="clr">전체 삭제</button></div>
+  <ul class="dlist" id="dlist"></ul>
+</section>
+
+<section class="step" data-name="방문 순서">
+  <h2>어떤 순서로 방문할까요?</h2><p class="lead">선택한 곳을 연결하는 동선을 찾아드려요. 층 이동은 승강기 기준이고, 건물 사이는 지하통로나 야외 길로 잇습니다.</p>
+  <div class="sum"><div><span>출발</span><b id="sumS"></b><button data-go="0">변경</button></div><div><span>방문</span><b id="sumD"></b><button data-go="1">변경</button></div></div>
+  <div id="linkBox" style="display:none"><p class="sub">본청–의원회관 이동</p>
+  <div class="opts" role="radiogroup" id="link"><button class="opt" role="radio" data-v="tunnel" aria-checked="true">지하통로로<small>회관 쪽 입구는 2호기 승강기</small></button><button class="opt" role="radio" data-v="ground" aria-checked="false">지상으로<small>출입구로 나가 야외 도보</small></button></div></div>
+  <p class="sub">방문 순서</p>
+  <div class="opts one" role="radiogroup" id="order"><button class="opt" role="radio" data-v="fast" aria-checked="true">빠른 동선으로<small>약도상 이동이 짧은 순서를 추천해요.</small></button><button class="opt" role="radio" data-v="high" aria-checked="false">높은 층부터</button><button class="opt" role="radio" data-v="low" aria-checked="false">낮은 층부터</button></div>
+</section>
+
+<section class="step" data-name="경로 확인">
+  <h2 style="margin-bottom:18px">이 순서로 이동해 보세요</h2>
+  <div class="box route"><div class="now"><i></i><div><small>현위치</small><b id="nowAt"></b></div></div>
+    <div class="nav"><button id="prevSeg" aria-label="이전 구간"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><em id="segNo"></em><b id="segTo"></b><small id="segMeta"></small></div><button id="nextSeg" aria-label="다음 구간"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <ol class="rsteps" id="rsteps"></ol><p class="hint" id="extNote" style="display:none">지하통로의 의원회관 쪽 입구는 2호기 승강기입니다. 본청 쪽 입구와 지하층 배치는 받은 자료에 없어 가까운 승강기로 안내했으니 현장 표지를 확인하세요.</p><button class="next" id="arrive"></button></div>
+  <div id="r3d"></div>
+  <p class="sub">층별 평면 동선</p>
+  <div id="maps"></div>
+  <div class="box eta"><small id="etaL"></small><b id="etaV"></b><small id="etaNote">약도 환산 · 참고용 (실제 거리·승강기 대기시간과 다를 수 있음)</small></div>
+  <button class="copy" id="copy">경로 복사</button>
+  <details class="box"><summary>구간별 전체 안내</summary><ol id="all"></ol></details>
+  <div class="box chk" id="chk" style="display:none"><b>방문 체크리스트</b><div id="chkList"></div></div>
+</section>
+
+<section id="atlas">
+  <h2 id="atitle"></h2>
+  <div class="seg" role="tablist" id="abld" style="grid-template-columns:1fr 1fr 1fr"><button role="tab" data-v="bon">본청</button><button role="tab" data-v="hoe">의원회관</button><button role="tab" data-v="out">외부</button></div>
+  <div class="seg" role="tablist" id="amode"><button role="tab" data-v="3d" aria-selected="true">3D 보기</button><button role="tab" data-v="flat" aria-selected="false">평면 보기</button></div>
+  <div id="a3d"></div>
+  <div id="aflat" style="display:none"><div class="tabs" id="tabs" role="tablist"></div><div class="mapbox" id="browse"></div></div>
+  <p class="hint" id="ahint"></p>
+  <div class="pick" id="alist"></div>
+  <div class="about"><p><b>본청</b> 1·4·5·6·7층은 「국회의사당 층별 안내도(2024. 4. 기준)」, 2층은 본관 배치도 엑셀을 옮겼습니다. <strong>2층 확인 필요</strong> 정당 표기가 오래된 자료입니다. 3층은 자료가 없습니다.</p>
+  <p><b>의원회관</b> 방 배치는 「의원회관 층별 안내도(2024. 6. 14. 기준)」, 의원실 호실은 「제22대 국회의원사무실(2026. 8. 31. 현재)」 엑셀 기준입니다. 의원실 외 공간 이름은 2024년 안내도 표기라 바뀌었을 수 있습니다.</p>
+  <p><b>외부</b>는 국회 경내 안내 그림을 보고 단순화한 약도입니다. 모든 평면도·3D는 순서와 위치 관계만 맞춘 것이며 거리·시간은 참고용입니다. 계단과 출입 통제 구역은 반영하지 않았습니다.</p></div>
+</section>
+</main>
+
+<footer><div class="wrap"><p id="fmsg"></p><button class="back" id="back">이전</button><button class="cta" id="cta"></button></div></footer>
+
+<script>
+/* ───────── 데이터 ───────── */
+const FLOORS = {
+1:{top:['199','197','196','195-1','195','194-1','194','193','휴게실','@후문','카페','다목적실'],
+   topIn:['198','120','121','122','123','124','126','127','128','129','130','130-1'],
+   left:['118','117','116','113','109','108'],
+   right:['177','176','175','174','173-1','173'],
+   botIn:['191','190','189','189-1','186','187','188','106','104','101','144','143','142','141','140','139','138'],
+   bottom:['192','185','184','183','182','181','180','179','178','@정문','169','170','170-1','171','171-1','172'],
+   innerL:[['115','112','110'],['151','147']],
+   innerR:[['155','159','163','164','165'],['133','134','135','136','137'],['131','132']],
+   cL:['150','149','148','146','145'],cR:['154','156','158','160','161','162','162-1','166'],cT:['168'],cB:['167']},
+2:{top:['215','216','217','218','219','220','#계단','221','222','223','224','225','226','227','228'],
+   left:['214','213','212','211','210','209','208','207'],
+   right:['229','230','231','232','233','234'],
+   bottom:['206','205','204','203','202','201','#계단','244','243','242','241','240','239','238'],
+   innerL:[['256','255','254','253','252']],
+   innerR:[['237-2','237-1','237','236-1','236','235-1','235']],
+   cL:['246'],cR:['245'],cT:['248','251','249'],cB:['247','250']},
+4:{top:['419','420','421','422','423','424','425','426','427-1','427-2','427-3','428','429','430','431','432','433','434'],
+   left:['418','417','416','415','414','413','412','410','409'],
+   right:['435','436','437','438','439','440','441','442','443'],
+   bottom:['408','407','406','405','404','403','402','401','451','450','449','448','447','446','445'],
+   innerL:[['453','452']],innerR:[['454','455','456','457','458','459','460']]},
+5:{top:['519','520','521','522','526','527','528','529','530','531','532','533','534','535','536'],
+   left:['518','517','516','515','514','513','512','511','510','509'],
+   right:['537','538','540','541','542','543','544','545','546'],
+   bottom:['508','507','506','505','504','503','502','501','554','553','552','551','550','549','548','547'],
+   innerL:[['556','555']],innerR:[['567','568'],['557','558','559','560','561','562','563','564']]},
+6:{top:['619','620','621','622','623','624','625','626','627','628','629','630','631','632','633','634','635','636','637'],
+   left:['618','617','616','615','614','613','612','611','610','609'],
+   right:['638','639','640','641','642','643','644','645','646'],
+   bottom:['608','607','606','605','604','603','602','601','654','653','652','651','650','649','648','647'],
+   innerR:[['655','656','657','658','659','660']],cL:['661'],cR:['662','663']},
+7:{top:['717','718','719','720','721','722','723','724','724-1','724-2','725','726','726-1','727','728','728-1','729','729-1','729-2','730','731'],
+   left:['716','714','712','710-1','710'],
+   right:['732','732-1','736','738'],
+   bottom:['708','707','706','705','704','703','702','701','746','745-2','745-1','744','743','742','741','740','739'],
+   innerL:[['715','714-3','713-2','713-1','711-3','711-2','711-1'],['749','748-1','748','747','747-2','747-1']],
+   innerR:[['750','751','752','753','754'],['733','733-1','733-2','734','735']]}
+};
+const NAMES = {
+'101':'농협','104':'새마을금고','109':'국방부 국회협력단','113':'우체국','127':'문서관리실','181':'본관2식당(별실)','182':'본관2식당(별실)','183':'본관2식당(별실)','185':'본관2식당','186':'인터넷사진기자실','187':'기자대기실1','188':'기자대기실2','194':'의회경호담당관실 4담당','194-1':'의회경호담당관실 7담당','195':'의회경호담당관실 6담당','196':'의회경호담당관실 5담당','198':'관리과','128':'의무실(내과)','130':'의무실(한방)','130-1':'수유실','131':'본관1식당','132':'본관매점','137':'디지털운영담당관실','138':'의정기록과','140':'의회방호담당관실(출입차량담당)','142':'종합상황실','148':'국회미용실','149':'국회이용원','165':'국회경비대','168':'의회방호담당관실(전자출입시스템담당)','170':'개혁신당 대회의실','173-1':'의회외교총괄과','175':'취재기자실','177':'발간실','170-1':'의정기록1과','171-1':'의정기록2과','휴게실':'휴게실','카페':'카페','다목적실':'다목적실',
+'201':'더불어민주당 원내대표회의실','202':'더불어민주당 원내대표실','203':'더불어민주당 원내행정기획실','205':'더불어민주당 당대표실','206':'더불어민주당 대표회의실','207':'더불어민주당 사무총장실','209':'더불어민주당 정책위의장실','210':'더불어민주당 원내대표 비서실','211':'더불어민주당 원내기획국','212':'더불어민주당 원내대표특보실','214':'더불어민주당 당대표비서실','215':'더불어민주당 원내수석부대표실','219':'제5회의장 영상소회의실','220':'제5회의장 영상회의실','221':'국민의힘 정책위의장실','225':'국민의힘 정책국','227':'국민의힘 대표최고위원실','231':'국민의힘 사무총장실','232':'예결위 파견관실','233':'국민의힘 공보실','236-1':'예결위 파견관실','237':'국회스마트워크센터','238':'국민의힘 원내대표실','243':'국민의힘 원내행정국','244':'국민의힘 원내수석부대표실·원내공보부대표실','245':'제3회의장','246':'제4회의장',
+'427-1':'외통위 입법조사관실','427-2':'행안위 입법조사관실','427-3':'법사위 입법조사관실','428':'법사위 입법조사관실','429':'법사위 입법조사관실','430':'기재위 회의실','432':'기재위 입법조사관실','434':'기재위 위원장실','435':'기재위 수석전문위원실','436':'기재위 입법조사관실(행정실)','438':'기재위 전문위원실','439':'행안위 전문위원실','440':'행안위 입법조사관실','441':'행안위 입법조사관실(행정실)','443':'행안위 수석전문위원실','445':'행안위 회의실','448':'행안위 위원장실','449':'외통위 수석전문위원실','450':'외통위 입법조사관실(행정실)','451':'외통위 전문위원실','401':'외통위 회의실','404':'외통위 위원장실','405':'법사위 수석전문위원실','406':'법사위 회의실','407':'법사위 입법조사관실(행정실)','409':'법사위 위원장실','412':'법사위 전문위원실','413':'법사위 전문위원실','414':'법사위 전문위원실','415':'법사위 입법조사관실','416':'법사위 입법조사관실','417':'법사위 자문위원실','418':'법사위 자문위원실','419':'국방위 회의실','422':'국방위 위원장실','423':'국방위 입법조사관실(행정실)','424':'국방위 수석전문위원실','425':'국방위 입법조사관실','426':'국방위 전문위원실',
+'501':'농해수위 회의실','502':'농해수위 위원장실','505':'농해수위 수석전문위원실','506':'문체위 회의실','507':'문체위 입법조사관실(행정실)','511':'문체위 위원장실','512':'문체위 수석전문위원실','513':'문체위 입법조사관실','514':'문체위 전문위원실','515':'교육위 전문위원실','516':'교육위 입법조사관실','517':'교육위 수석전문위원실','518':'교육위 입법조사관실(행정실)','519':'교육위 위원장실','522':'교육위 회의실','526':'국토위 입법조사관실(행정실)','527':'국토위 입법조사관실','528':'국토위 수석전문위원실','529':'국토위 회의실','531':'국토위 위원장실','533':'산자중기위 입법조사관실','534':'산자중기위 회의실','536':'산자중기위 수석전문위원실','538':'산자중기위 위원장실','540':'산자중기위 입법조사관실','541':'산자중기위 전문위원실','542':'산자중기위 입법조사관실(행정실)','543':'농해수위 입법조사관실','544':'문체위 입법조사관실','545':'여성위 입법조사관실','546':'여성위 입법심의관실','547':'여성위 위원장실','550':'여성위 회의실','551':'여성위 입법조사관실(행정실)','552':'여성위 수석전문위원실','553':'농해수위 입법조사관실(행정실)','554':'농해수위 전문위원실',
+'601':'복지위 회의실','602':'복지위 입법조사관실(행정실)','603':'복지위 수석전문위원실','604':'정무위 회의실','605':'정무위 수석전문위원실','608':'정무위 위원장실','609':'정무위 입법조사관실(행정실)','611':'정무위 전문위원실','612':'정무위 입법조사관실','614':'정무위 전문위원실','615':'환노위 입법조사관실','616':'환노위 입법조사관실','617':'환노위 전문위원실','618':'환노위 입법조사관실(행정실)','619':'환노위 위원장실','622':'환노위 회의실','623':'환노위 수석전문위원실','624':'과방위 위원장실','626':'과방위 회의실','629':'과방위 수석전문위원실','630':'과방위 입법조사관실(행정실)','632':'예결위 전문위원실','633':'예결위 입법조사관실(행정실)','634':'예결위 수석전문위원실','635':'예결위 입법심의관실','637':'예결위 위원장실','638':'예결위 소회의실','640':'예결위 입법조사관실','645':'정보위 위원장실','647':'정보위 회의실','648':'정보위 수석전문위원실','649':'정보위 입법조사관실(행정실)','650':'정보위 입법심의관실','652':'복지위 위원장실',
+'701':'의안과','703':'의정기록1과','704':'의사과','705':'의사국장실','707':'입법차장실','710':'의정기록2과','710-1':'의정기록심의관실','711-1':'농해수위 입법조사관실','711-3':'환노위 입법조사관실','712':'문체위 입법심의관실','713-1':'국토위 입법심의관실','713-2':'국토위 입법조사관실','715':'환노위 입법조사관실','714':'의회외교총괄과','717':'국제국장실','718':'국회의장비서실(외교특임대사)','719':'기획예산담당관실','720':'의회경호담당관실 제3담당','721':'의회경호담당관실 제2담당','723':'의회경호담당관실 제1담당','724':'경호기획관실','724-1':'예결위 입법조사관실','724-2':'예결위 입법심의관실','725':'예결위 입법조사관실','726':'국토위 전문위원실','726-1':'국토위 입법조사관실','727':'교육위 입법조사관실','728':'과방위 입법조사관실','728-1':'과방위 전문위원실','729':'과방위 입법심의관실','731':'예결위 입법조사관실','732':'인사과 인사담당','734':'운영지원과','735':'운영지원과 지출담당','736':'운영지원과 운영총괄담당','740':'사무차장실','742':'기획조정실장실','743':'관리국장실','744':'복지위 전문위원실','745-1':'복지위 입법조사관실','745-2':'농해수위 전문위원실','746':'운영지원과 경리담당','747':'의정기록1과','747-1':'국회의장비서실(연설비서관실)','747-2':'산자위 입법조사관실','748':'의정기록2과','750':'기재위 입법조사관실','751':'디지털운영담당관실','752':'행안위 입법조사관실','753':'복지위 입법조사관실'
+};
+const ALIAS = {'기재위':'기획재정위원회 재정경제기획위원회 재경위','법사위':'법제사법위원회','외통위':'외교통일위원회','행안위':'행정안전위원회','국방위':'국방위원회','농해수위':'농림축산식품해양수산위원회','문체위':'문화체육관광위원회','교육위':'교육위원회','국토위':'국토교통위원회','산자중기위':'산업통상자원중소벤처기업위원회 산자위','산자위':'산업통상자원중소벤처기업위원회 산자중기위','여성위':'여성가족위원회 여가위','복지위':'보건복지위원회','정무위':'정무위원회','환노위':'환경노동위원회','과방위':'과학기술정보방송통신위원회','예결위':'예산결산특별위원회','정보위':'정보위원회'};
+const FLOOR_ORDER = [1,2,4,5,6,7];
+
+
+const MEMBERS={"814":["강득구","더불어민주당","경기도 안양시만안구"],"817":["박균택","더불어민주당","광주광역시 광산구갑"],"833":["이건태","더불어민주당","경기도 부천시병"],"312":["한민수","더불어민주당","서울특별시 강북구을"],"1008":["박성민","국민의힘","울산광역시 중구"],"1006":["정동만","국민의힘","부산광역시 기장군"],"637":["강준현","더불어민주당","세종특별자치시 세종특별자치시을"],"1023":["박민규","더불어민주당","서울특별시 관악구갑"],"701":["이광재","더불어민주당","경기도 하남시갑"],"728":["한병도","더불어민주당","전북특별자치도 익산시을"],"826":["박성훈","국민의힘","부산광역시 북구을"],"337":["정성국","국민의힘","부산광역시 부산진구갑"],"629":["고민정","더불어민주당","서울특별시 광진구을"],"837":["박범계","더불어민주당","대전광역시 서구을"],"626":["이광희","더불어민주당","충청북도 청주시서원구"],"639":["한정애","더불어민주당","서울특별시 강서구병"],"647":["박수민","국민의힘","서울특별시 강남구을"],"847":["정연욱","국민의힘","부산광역시 수영구"],"327":["곽상언","더불어민주당","서울특별시 종로구"],"741":["박상혁","더불어민주당","경기도 김포시을"],"1020":["이기헌","더불어민주당","경기도 고양시병"],"920":["한준호","더불어민주당","경기도 고양시을"],"437":["박수영","국민의힘","부산광역시 남구"],"714":["정점식","국민의힘","경상남도 통영시고성군"],"325":["권칠승","더불어민주당","경기도 화성시병"],"630":["박선원","더불어민주당","인천광역시 부평구을"],"1024":["이상식","더불어민주당","경기도 용인시갑"],"430":["허성무","더불어민주당","경상남도 창원시성산구"],"643":["박정하","국민의힘","강원특별자치도 원주시갑"],"436":["정희용","국민의힘","경상북도 고령군성주군칠곡군"],"832":["권향엽","더불어민주당","전라남도 순천시광양시곡성군구례군을"],"816":["박성준","더불어민주당","서울특별시 중구성동구을"],"445":["이성윤","더불어민주당","전북특별자치도 전주시을"],"610":["허영","더불어민주당","강원특별자치도 춘천시철원군화천군양구군갑"],"1017":["박정훈","국민의힘","서울특별시 송파구갑"],"946":["조경태","국민의힘","부산광역시 사하구을"],"720":["김교흥","더불어민주당","인천광역시 서구갑"],"702":["박용갑","더불어민주당","대전광역시 중구"],"739":["이소영","더불어민주당","경기도 의왕시과천시"],"413":["허종식","더불어민주당","인천광역시 동구미추홀구갑"],"320":["박준태","국민의힘","비례대표"],"606":["조배숙","국민의힘","비례대표"],"324":["김기표","더불어민주당","경기도 부천시을"],"813":["박정","더불어민주당","경기도 파주시을"],"545":["이수진","더불어민주당","경기도 성남시중원구"],"525":["홍기원","더불어민주당","경기도 평택시갑"],"915":["박충권","국민의힘","비례대표"],"711":["조승환","국민의힘","부산광역시 중구영도구"],"640":["김남국","더불어민주당","경기도 안산시갑"],"333":["박정현","더불어민주당","대전광역시 대덕구"],"839":["이언주","더불어민주당","경기도 용인시정"],"611":["황명선","더불어민주당","충청남도 논산시계룡시금산군"],"822":["박형수","국민의힘","경상북도 의성군청송군영덕군울진군"],"831":["조은희","국민의힘","서울특별시 서초구갑"],"929":["김남근","더불어민주당","서울특별시 성북구을"],"608":["박주민","더불어민주당","서울특별시 은평구갑"],"319":["이연희","더불어민주당","충청북도 청주시흥덕구"],"717":["황정아","더불어민주당","대전광역시 유성구을"],"829":["배준영","국민의힘","인천광역시 중구강화군옹진군"],"618":["조정훈","국민의힘","서울특별시 마포구갑"],"804":["김남준","더불어민주당","인천광역시 계양구을"],"615":["박지원","더불어민주당","전라남도 해남군완도군진도군"],"931":["이용선","더불어민주당","서울특별시 양천구을"],"838":["황희","더불어민주당","서울특별시 양천구갑"],"1015":["배현진","국민의힘","서울특별시 송파구을"],"336":["조지연","국민의힘","경상북도 경산시"],"738":["김남희","더불어민주당","경기도 광명시을"],"1021":["박지원","더불어민주당","전라북도 군산시김제시부안군을"],"926":["이용우","더불어민주당","인천광역시 서구을"],"341":["강대식","국민의힘","대구광역시 동구군위군을"],"438":["백종헌","국민의힘","부산광역시 금정구"],"339":["주진우","국민의힘","부산광역시 해운대구갑"],"507":["김동아","더불어민주당","서울특별시 서대문구갑"],"735":["박지혜","더불어민주당","경기도 의정부시갑"],"801":["이인영","더불어민주당","서울특별시 구로구갑"],"1018":["강명구","국민의힘","경상북도 구미시을"],"845":["서명옥","국민의힘","서울특별시 강남구갑"],"704":["주호영","국민의힘","대구광역시 수성구갑"],"540":["김문수","더불어민주당","전라남도 순천시광양시곡성군구례군갑"],"930":["박해철","더불어민주당","경기도 안산시병"],"723":["이재강","더불어민주당","경기도 의정부시을"],"1007":["강민국","국민의힘","경상남도 진주시을"],"410":["서범수","국민의힘","울산광역시 울주군"],"633":["진종오","국민의힘","비례대표"],"506":["김민석","더불어민주당","서울특별시 영등포구을"],"641":["박홍근","더불어민주당","서울특별시 중랑구을"],"705":["이재관","더불어민주당","충청남도 천안시을"],"335":["강선영","국민의힘","비례대표"],"936":["서일준","국민의힘","경상남도 거제시"],"407":["최보윤","국민의힘","비례대표"],"447":["김병주","더불어민주당","경기도 남양주시을"],"542":["박홍배","더불어민주당","비례대표"],"543":["이재정","더불어민주당","경기도 안양시동안구을"],"605":["강승규","국민의힘","충청남도 홍성군예산군"],"709":["서지영","국민의힘","부산광역시 동래구"],"322":["최수진","국민의힘","비례대표"],"921":["김성범","더불어민주당","제주특별자치도 서귀포시"],"519":["박희승","더불어민주당","전북특별자치도 남원시장수군임실군순창군"],"935":["이정문","더불어민주당","충청남도 천안시병"],"1014":["고동진","국민의힘","서울특별시 강남구병"],"619":["서천호","국민의힘","경상남도 사천시남해군하동군"],"328":["최은석","국민의힘","대구광역시 동구군위군갑"],"504":["김성환","더불어민주당","서울특별시 노원구을"],"835":["백승아","더불어민주당","비례대표"],"532":["이정헌","더불어민주당","서울특별시 광진구갑"],"528":["곽규택","국민의힘","부산광역시 서구동구"],"607":["성일종","국민의힘","충청남도 서산시태안군"],"426":["최형두","국민의힘","경상남도 창원시마산합포구"],"715":["김성회","더불어민주당","경기도 고양시갑"],"1004":["백혜련","더불어민주당","경기도 수원시을"],"902":["이주희","더불어민주당","비례대표"],"408":["구자근","국민의힘","경상북도 구미시갑"],"734":["송석준","국민의힘","경기도 이천시"],"908":["한기호","국민의힘","강원특별자치도 춘천시철원군화천군양구군을"],"928":["김승원","더불어민주당","경기도 수원시갑"],"737":["복기왕","더불어민주당","충청남도 아산시갑"],"331":["이학영","더불어민주당","경기도 군포시"],"450":["권영세","국민의힘","서울특별시 용산구"],"427":["송언석","국민의힘","경상북도 김천시"],"635":["한지아","국민의힘","비례대표"],"627":["김영배","더불어민주당","서울특별시 성북구갑"],"726":["부승찬","더불어민주당","경기도 용인시병"],"730":["이해식","더불어민주당","서울특별시 강동구을"],"713":["권영진","국민의힘","대구광역시 달서구병"],"827":["신동욱","국민의힘","서울특별시 서초구을"],"515":["강경숙","조국혁신당","비례대표"],"901":["김영진","더불어민주당","경기도 수원시병"],"443":["서미화","더불어민주당","비례대표"],"721":["이훈기","더불어민주당","인천광역시 남동구을"],"338":["김건","국민의힘","비례대표"],"636":["신성범","국민의힘","경상남도 산청군함양군거창군합천군"],"551":["김선민","조국혁신당","비례대표"],"404":["김영호","더불어민주당","서울특별시 서대문구을"],"904":["서삼석","더불어민주당","전라남도 영암군무안군신안군"],"534":["임문영","더불어민주당","광주광역시 광산구을"],"432":["김기웅","국민의힘","대구광역시 중구남구"],"917":["안상훈","국민의힘","비례대표"],"553":["김재원","조국혁신당","비례대표"],"740":["김영환","더불어민주당","경기도 고양시정"],"718":["서영교","더불어민주당","서울특별시 중랑구갑"],"326":["임미애","더불어민주당","비례대표"],"550":["김기현","국민의힘","울산광역시 남구을"],"707":["안철수","국민의힘","경기도 성남시분당구갑"],"414":["김준형","조국혁신당","비례대표"],"815":["김용만","더불어민주당","경기도 하남시을"],"645":["서영석","더불어민주당","경기도 부천시갑"],"729":["임오경","더불어민주당","경기도 광명시갑"],"934":["김대식","국민의힘","부산광역시 사상구"],"821":["엄태영","국민의힘","충청북도 제천시단양군"],"416":["김형연","조국혁신당","비례대표"],"922":["김용민","더불어민주당","경기도 남양주시병"],"848":["소병훈","더불어민주당","경기도 광주시갑"],"429":["임호선","더불어민주당","충청북도 증평군진천군음성군"],"452":["김도읍","국민의힘","부산광역시 강서구"],"617":["우재준","국민의힘","대구광역시 북구갑"],"517":["박은정","조국혁신당","비례대표"],"809":["김우영","더불어민주당","서울특별시 은평구을"],"537":["손명수","더불어민주당","경기도 용인시을"],"805":["장종태","더불어민주당","대전광역시 서구갑"],"716":["김미애","국민의힘","부산광역시 해운대구을"],"736":["유상범","국민의힘","강원특별자치도 홍천군횡성군영월군평창군"],"401":["백선희","조국혁신당","비례대표"],"923":["김원이","더불어민주당","전라남도 목포시"],"535":["송기헌","더불어민주당","강원특별자치도 원주시을"],"1009":["장철민","더불어민주당","대전광역시 동구"],"634":["김민전","국민의힘","비례대표"],"620":["유영하","국민의힘","대구광역시 달서구갑"],"516":["서왕진","조국혁신당","비례대표"],"933":["김윤","더불어민주당","비례대표"],"818":["송영길","더불어민주당","인천광역시 연수구갑"],"1001":["전용기","더불어민주당","경기도 화성시정"],"944":["김상훈","국민의힘","대구광역시 서구"],"434":["유용원","국민의힘","비례대표"],"510":["신장식","조국혁신당","비례대표"],"808":["김윤덕","더불어민주당","전북특별자치도 전주시갑"],"644":["송옥주","더불어민주당","경기도 화성시갑"],"1005":["전은수","더불어민주당","충청남도 아산시을"],"1010":["김석기","국민의힘","경상북도 경주시"],"945":["유의동","국민의힘","경기도 평택시을"],"513":["정춘생","조국혁신당","비례대표"],"614":["김의겸","더불어민주당","전라북도 군산시김제시부안군갑"],"315":["송재봉","더불어민주당","충청북도 청주시청원구"],"321":["전진숙","더불어민주당","광주광역시 북구을"],"916":["김선교","국민의힘","경기도 여주시양평군"],"529":["윤상현","국민의힘","인천광역시 동구미추홀구을"],"514":["차규근","조국혁신당","비례대표"],"609":["김정호","더불어민주당","경상남도 김해시을"],"744":["신정훈","더불어민주당","전라남도 나주시화순군"],"743":["전현희","더불어민주당","서울특별시 중구성동구갑"],"910":["김성원","국민의힘","경기도 동두천시양주시연천군을"],"941":["윤영석","국민의힘","경상남도 양산시갑"],"552":["황운하","조국혁신당","비례대표"],"520":["김주영","더불어민주당","경기도 김포시갑"],"807":["안규백","더불어민주당","서울특별시 동대문구갑"],"906":["정동영","더불어민주당","전북특별자치도 전주시병"],"435":["김소희","국민의힘","비례대표"],"1003":["윤용근","국민의힘","충청남도 공주시부여군청양군"],"538":["이주영","개혁신당","비례대표"],"332":["김준혁","더불어민주당","경기도 수원시정"],"442":["안도걸","더불어민주당","광주광역시 동구남구을"],"646":["정성호","더불어민주당","경기도 동두천시양주시연천군갑"],"710":["김승수","국민의힘","대구광역시 북구을"],"843":["윤재옥","국민의힘","대구광역시 달서구을"],"530":["이준석","개혁신당","경기도 화성시을"],"613":["김준환","더불어민주당","비례대표"],"840":["안태준","더불어민주당","경기도 광주시을"],"841":["정일영","더불어민주당","인천광역시 연수구을"],"601":["김예지","국민의힘","비례대표"],"823":["윤한홍","국민의힘","경상남도 창원시마산회원구"],"533":["천하람","개혁신당","비례대표"],"948":["김태년","더불어민주당","경기도 성남시수정구"],"454":["안호영","더불어민주당","전북특별자치도 완주군진안군무주군"],"546":["정준호","더불어민주당","광주광역시 북구갑"],"334":["김용태","국민의힘","경기도 포천시가평군"],"621":["이달희","국민의힘","비례대표"],"523":["손솔","진보당","비례대표"],"1019":["김태선","더불어민주당","울산광역시 동구"],"733":["양부남","더불어민주당","광주광역시 서구을"],"518":["정진욱","더불어민주당","광주광역시 동구남구갑"],"911":["김위상","국민의힘","비례대표"],"819":["이만희","국민의힘","경상북도 영천시청도군"],"428":["윤종오","진보당","울산광역시 북구"],"731":["김한규","더불어민주당","제주특별자치도 제주시을"],"632":["어기구","더불어민주당","충청남도 당진시"],"449":["정청래","더불어민주당","서울특별시 마포구을"],"622":["김은혜","국민의힘","경기도 성남시분당구을"],"830":["이상휘","국민의힘","경상북도 포항시남구울릉군"],"421":["전종덕","진보당","비례대표"],"313":["김현","더불어민주당","경기도 안산시을"],"547":["염태영","더불어민주당","경기도 수원시무"],"422":["정태호","더불어민주당","서울특별시 관악구을"],"623":["김장겸","국민의힘","비례대표"],"329":["이성권","국민의힘","부산광역시 사하구갑"],"541":["정혜경","진보당","비례대표"],"732":["김현정","더불어민주당","경기도 평택시병"],"420":["오기형","더불어민주당","서울특별시 도봉구을"],"440":["조계원","더불어민주당","전라남도 여수시을"],"433":["김재섭","국민의힘","서울특별시 도봉구갑"],"616":["이소희","국민의힘","비례대표"],"505":["용혜인","기본소득당","비례대표"],"748":["남인순","더불어민주당","서울특별시 송파구병"],"631":["오세희","더불어민주당","비례대표"],"940":["조승래","더불어민주당","대전광역시 유성구갑"],"914":["김정재","국민의힘","경상북도 포항시북구"],"938":["이양수","국민의힘","강원특별자치도 속초시인제군고성군양양군"],"502":["한창민","사회민주당","비례대표"],"947":["노종면","더불어민주당","인천광역시 부평구갑"],"501":["우원식","더불어민주당","서울특별시 노원구갑"],"638":["조인철","더불어민주당","광주광역시 서구갑"],"937":["김종양","국민의힘","경상남도 창원시의창구"],"549":["이인선","국민의힘","대구광역시 수성구을"],"418":["강선우","무소속","서울특별시 강서구갑"],"918":["맹성규","더불어민주당","인천광역시 남동구갑"],"810":["유동수","더불어민주당","인천광역시 계양구갑"],"536":["주철현","더불어민주당","전라남도 여수시갑"],"544":["김태규","국민의힘","울산광역시 남구갑"],"846":["이종배","국민의힘","충청북도 충주시"],"919":["김병기","무소속","서울특별시 동작구갑"],"722":["모경종","더불어민주당","인천광역시 서구병"],"727":["윤건영","더불어민주당","서울특별시 구로구을"],"1002":["진선미","더불어민주당","서울특별시 강동구갑"],"907":["김태호","국민의힘","경상남도 양산시을"],"745":["이종욱","국민의힘","경상남도 창원시진해구"],"508":["김종민","무소속","세종특별자치시 세종특별자치시갑"],"318":["문금주","더불어민주당","전라남도 고흥군보성군장흥군강진군"],"1011":["윤종군","더불어민주당","경기도 안성시"],"406":["진성준","더불어민주당","서울특별시 강서구을"],"1016":["김형동","국민의힘","경상북도 안동시예천군"],"913":["이진숙","국민의힘","대구광역시 달성군"],"806":["이춘석","무소속","전북특별자치도 익산시갑"],"419":["문대림","더불어민주당","제주특별자치도 제주시갑"],"522":["윤준병","더불어민주당","전북특별자치도 정읍시고창군"],"802":["차지호","더불어민주당","경기도 오산시"],"708":["김희정","국민의힘","부산광역시 연제구"],"939":["이철규","국민의힘","강원특별자치도 동해시태백시삼척시정선군"],"834":["장경태","무소속","서울특별시 동대문구을"],"521":["문정복","더불어민주당","경기도 시흥시갑"],"648":["윤호중","더불어민주당","경기도 구리시"],"836":["채현일","더불어민주당","서울특별시 영등포구갑"],"706":["나경원","국민의힘","서울특별시 동작구을"],"425":["이헌승","국민의힘","부산광역시 부산진구을"],"746":["조정식","무소속","경기도 시흥시을"],"628":["문진석","더불어민주당","충청남도 천안시갑"],"943":["윤후덕","더불어민주당","경기도 파주시갑"],"526":["천준호","더불어민주당","서울특별시 강북구갑"],"844":["박대출","국민의힘","경상남도 진주시갑"],"747":["임이자","국민의힘","경상북도 상주시문경시"],"317":["최혁진","무소속","비례대표"],"927":["민병덕","더불어민주당","경기도 안양시동안구갑"],"905":["이강일","더불어민주당","충청북도 청주시상당구"],"932":["최기상","더불어민주당","서울특별시 금천구"],"604":["박덕흠","국민의힘","충청북도 보은군옥천군영동군괴산군"],"909":["임종득","국민의힘","경상북도 영주시영양군봉화군"],"1022":["한동훈","무소속","부산광역시 북구갑"],"554":["민홍철","더불어민주당","경상남도 김해시갑"],"719":["이개호","더불어민주당","전라남도 담양군함평군영광군장성군"],"527":["최민희","더불어민주당","경기도 남양주시갑"],"828":["박상웅","국민의힘","경상남도 밀양시의령군함안군창녕군"],"602":["장동혁","국민의힘","충청남도 보령시서천군"]};
+/* ───────── 의원회관 배치 (층별 안내도 2024.6.14 기준, 약식) ───────── */
+// 행은 12칸, 오른쪽 바깥 열은 8칸, 안쪽 열은 5칸. '_' 는 빈칸(계단·화장실·승강기 등)
+function hoeStd(n,o){const p=s=>s.map(x=>x==='_'?x:x.replace('#',n));o=o||{};return {
+  to:p(o.to||['B#22','B#20','B#19','B#18','B#16','B#14','B#13','_','A#12','A#10','A#08','A#07']),
+  ti:p(o.ti||['B#24','B#23','B#21','_','B#17','B#15','B#15-1','_','A#11','A#09','_','_']),
+  ro:p(o.ro||['A#06','A#04','A#03','A#01','D#48','D#46','D#44','D#43']),
+  ri:p(o.ri||['A#05','A#02','_','D#47','D#45']),
+  bi:p(o.bi||['C#25','C#27','C#29','_','C#33','C#35','C#35-1','_','D#38','D#40','_','_']),
+  bo:p(o.bo||['C#26','C#28','C#30','C#31','C#32','C#34','C#36','_','D#37','D#39','D#41','D#42']),
+  lc:p(o.lc||[])}}
+const HOE={
+1:{to:['_','B106-1','B106','B105','B104','_','_','_','_','다목적운동실1','_','_'],ti:['_','_','_','_','_','_','_','_','A103','_','_','_'],
+   ro:[],ri:['A102','A101','_','D117','D116'],bi:['_','_','_','_','_','_','_','_','D115','D114','_','_'],
+   bo:['_','_','C107','C108','C109','_','_','D110','D111','D112','D113','_'],lc:['전시공간','_','국회민원상담실','열린스튜디오'],
+   center:[['대회의실(1층)',420,250,150,95],['회관2식당',420,375,150,95]],door:['1층 후면출입구','L']},
+2:{to:['_','_','_','_','_','_','_','제3세미나실','A210-1','A210','A209','A208'],ti:['_','_','_','_','_','_','_','_','A212','A211','_','_'],
+   ro:['A207','A206','A205','@2층 전면출입구','D220','D219','D218','D217'],ri:['A204','A203','A202','A201','_','D224','D223','D222','D221'],
+   bi:['_','_','_','_','_','_','_','회관3식당','_','_','_','_'],bo:['카페멤버스','_','_','_','_','_','_','_','D213','D214','D215','D216'],
+   lc:['제1세미나실','제2세미나실','제2소회의실','회관1식당'],center:[['대회의실(2층)',420,250,150,95],['제1소회의실',420,375,150,95],['매점',350,250,60,95]]},
+3:{to:['B321','B319','B318','B317','B315','B313','B312','_','A311','A309','A307','A306'],ti:['B323','B322','B320','_','B316','B314','_','_','A310','A308','_','_'],
+   ro:['A305','A303','A302','_','_','D351','D349','D348'],ri:['A304','A301','_','D352','D350'],
+   bi:['C330','C332','C334','_','C338','C340','_','_','D343','D345','_','_'],bo:['C331','C333','C335','C336','C337','C339','C341','_','D342','D344','D346','D347'],
+   lc:['B324','B325','B326','C327','C328','C329']},
+4:hoeStd('4',{ro:['A406','A404','A403','A401','D454','D452','D450','D449'],ri:['A405','A402','_','D453','D451'],
+   bi:['C431','C433','C435','_','C439','C441','C441-1','_','D455','D446','_','_'],bo:['C432','C434','C436','C437','C438','C440','C442','_','D443','D445','D447','D448'],
+   lc:['B425','B426','B427','B427-1','C428','C429','C430']}),
+5:hoeStd('5',{ro:['A506','A504','A503','A501','D554','D552','D550','D549'],ri:['A505','A502','_','D553','D551'],
+   bi:['C531','C533','C535','_','C539','C541','C541-1','_','D544','D546','_','_'],bo:['C532','C534','C536','C537','C538','C540','C542','_','D543','D545','D547','D548'],
+   lc:['B525','B526','B527','B527-1','C528','C529','C530']}),
+6:hoeStd('6',{to:['B622','B620','B619','B618','B616','B615','B613','_','A612','A609','A608','A607'],ti:['B624','B623','B621','_','B617','B614','B614-2','B614-1','A611','A610','_','_']}),
+7:hoeStd('7'),
+8:hoeStd('8',{bi:['C825','C827','C829','_','C833','C835','C835-2','C835-1','D838','D840','_','_']}),
+9:hoeStd('9',{ti:['B924','B923','B921','_','B917','B915','B915-2','B915-1','A911','A909','_','_']}),
+10:{to:['B1010','B1008','B1007','B1006','B1004','B1002','B1001','_','_','_','_','_'],ti:['B1012','B1011','B1009','_','B1005','B1003','B1003-1','_','_','_','_','_'],ro:[],ri:[],
+   bi:['C1013','C1015','C1017','_','C1021','C1023','C1023-2','C1023-1','_','_','_','_'],bo:['C1014','C1016','C1018','C1019','C1020','C1022','C1024','_','_','_','_','_'],lc:[]}
+};
+// 의원실 외 공간 (안내도 범례 표기, 2024.6 기준)
+const HOE_NAMES={'A101':'수행비서대기실','A102':'다목적운동실2','A103':'체력단련실','B104':'통신실','B105':'방재실','B106':'문서관리실','B106-1':'시설·설비관리실(전기)','C107':'농협','C108':'우체국','C109':'국회세종의사당추진담당관실','D110':'수행비서대기실','D111':'정보기기유지보수실','D112':'시설·설비관리실(기계)','D113':'의회방호담당관실','D114':'다목적운동실3','D115':'의회방호담당관실','D116':'방호실(여)','D117':'방호실(남)',
+'A201':'제1간담회의실','A202':'제2간담회의실','A203':'제3간담회의실','A204':'제4간담회의실','A208':'제5간담회의실','A209':'제6간담회의실','A210':'제7간담회의실','A211':'제8간담회의실','A212':'제9간담회의실','D217':'제10간담회의실','D216':'제11간담회의실','A205':'도서관 의원열람실','A206':'의회방호담당관실','A207':'의회방호담당관실','A210-1':'국회방송 회관담당','D213':'의무실 내과','D214':'의무실 임상병리실','D215':'의무실 한방진료실·치과','D218':'국회민원지원센터','D219':'국회민원지원센터','D220':'국회민원지원센터','D221':'온라인 콘텐츠 편집실','D222':'정책세미나 실시간 전달시스템 운영실','D223':'이실직GO(제1스튜디오)','D224':'이실직GO(제1스튜디오)',
+'A309':'특별위원회 대회의실','A310':'특별위원회 전문위원실·행정실','A311':'특별위원회 회의실','B314':'휴게실(남)','B316':'관리과 자료실','C340':'휴게실(여)','D345':'회관 관리과',
+'A402':'법제실 법제총괄과','A403':'법제실장실','A405':'법제실 법제연구과','A411':'법제실 재정법제과','A412':'법제실 세미나실','B415':'법제실 국토교통법제과','B415-1':'법제실 세미나실','B417':'법제실 산업농림해양법제과','B423':'관리과 자료실','B427-1':'여성의원 휴게실','C439':'법제실 법제분석평가과','C441':'법제실 사법법제과','D446':'법제실 행정법제과','D451':'법제실 정무환경법제과','D453':'법제실 교육과학기술문화법제과','D455':'법제실 복지여성법제과',
+'A503':'국회공직자윤리위원회','A509':'행정법무담당관실','A511':'인사과','A512':'관리과 청소관리실','B515-1':'시설·설비관리실','B527-1':'휴게실','C541-1':'의원 서도실',
+'A603':'의회방호담당관실','A612':'휴게실(여)','B614-2':'관리과 자료실','C635-1':'휴게실','D642':'휴게실(남)',
+'A703':'의회방호담당관실','A712':'의회방호담당관실','B715-1':'제1공용회의실','C735-1':'휴게실','D742':'관리과 비품관리실',
+'A803':'휴게실(여)','A811':'인사과 채용담당','B815-1':'교섭단체 세미나실','C835-1':'휴게실','C835-2':'중앙선거관리위원회',
+'A903':'휴게실(남)','B915-1':'경호원대기실','B915-2':'청원전시담당관실 자료실','C935-1':'제2공용회의실','D942':'한국여성의정',
+'B1003-1':'교섭단체 세미나실','C1023-1':'제3공용회의실','C1023-2':'제4공용회의실'};
+
+/* ───────── 외부(경내) 약도 ───────── */
+const OUT_NODES={W1:[385,172],W2:[385,300,'소통관 앞'],W3:[385,378,'의원회관 앞'],W4:[385,455],E1:[550,172],E15:[550,215],E2:[550,300,'본청 동쪽 길'],E3:[550,378,'국회도서관 앞'],E4:[550,465],
+  N:[468,172,'본청 뒤'],C2:[468,300,'본청 앞'],F:[468,385,'분수대'],S:[480,465],B2:[410,460],B3:[640,465],B4:[700,465],HB:[238,378,'의원회관 뒤'],HS:[262,455],
+  dBonF:[468,283,'본청 정문 앞'],dBonB:[468,186,'본청 후문 앞'],dHoeF:[352,378,'의원회관 전면출입구 앞'],dHoeB:[252,378,'의원회관 후면출입구 앞']};
+const OUT_EDGES=[['W1','W2'],['W2','W3'],['W3','W4'],['E1','E15'],['E15','E2'],['E2','E3'],['E3','E4'],['W1','N'],['N','E1'],['W2','C2'],['C2','E2'],['C2','F'],['W3','F'],['F','E3'],['F','S'],
+  ['W4','B2'],['B2','S'],['S','E4'],['E4','B3'],['B3','B4'],['W4','HS'],['HS','HB'],['dBonF','C2'],['dBonB','N'],['dHoeF','W3'],['dHoeB','HB']];
+// [이름, x, y, 연결노드, 분류]
+const OUT_PLACES=[['소통관',352,268,'W2','건물'],['국회도서관',585,378,'E3','건물'],['의정관',660,420,'B3','건물'],['국회박물관',740,432,'B4','건물'],['분수대',468,385,'F','시설'],['사랑재(국회한옥)',590,208,'E15','건물'],['국회운동장',455,128,'N','시설'],['국회둔치주차장',640,118,'G5','시설'],
+  ['국회 1문(정문)',480,502,'S','출입문'],['국회 2문',410,505,'B2','출입문'],['국회 3문',248,300,'HB','출입문'],['국회 4문',375,150,'W1','출입문'],['국회 5문',585,155,'E1','출입문'],['국회 6문',722,300,'E2','출입문'],['국회 7문',822,455,'B4','출입문'],
+  ['국회의사당역 1번 출구',545,553,'G1','지하철'],['국회의사당역 6번 출구',370,508,'G2','지하철']];
+const OUT_SHAPES=[['본청',415,192,106,86],['소통관',292,236,78,62],['의원회관',256,332,94,90],['국회도서관',566,336,62,80],['의정관',640,334,56,72],['국회박물관',708,362,70,62],['사랑재',572,192,40,30]];
+/* ───────── 건물·그래프 ───────── */
+const BLD={bon:{name:'본청',floors:[1,2,4,5,6,7],allf:[1,2,3,4,5,6,7],FH:95,mpu:0.12},
+           hoe:{name:'의원회관',floors:[1,2,3,4,5,6,7,8,9,10],allf:[1,2,3,4,5,6,7,8,9,10],FH:74,mpu:0.16},
+           out:{name:'외부',floors:[0],allf:[0]}};
+const CELLS={},ROOMS={},G={},P={},EDGE={};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function addCell(c){(CELLS[c.b+':'+c.f]=CELLS[c.b+':'+c.f]||[]).push(c);if(c.kind!=='misc')ROOMS[c.key]=c;return c}
+function link(a,b,w,sec,m){(G[a]=G[a]||[]).push([b,w]);(G[b]=G[b]||[]).push([a,w]);EDGE[a+'|'+b]=EDGE[b+'|'+a]={sec:sec,m:m||0}}
+function unlink(a,b){if(G[a])G[a]=G[a].filter(e=>e[0]!==b);if(G[b])G[b]=G[b].filter(e=>e[0]!==a)}
+const nk=(b,f,x,y)=>b+':'+f+':'+Math.round(x)+','+Math.round(y);
+
+/* 본청 */
+const L=110,R=890,T=100,B=600,V1=370,V2=630,H1=190,H2=510;
+const BON_SEGS=[[L,T,R,T],[L,B,R,B],[L,T,L,B],[R,T,R,B],[V1,T,V1,B],[V2,T,V2,B],[V1,H1,V2,H1],[V1,H2,V2,H2]];
+const BON_ELEV=[['e1',190,T,'후면 좌측 승강기'],['e2',810,T,'후면 우측 승강기'],['e3',190,B,'정면 좌측 승강기'],['e4',810,B,'정면 우측 승강기'],
+  ['c1',V1,H1,'중앙 승강기(후면 좌)'],['c2',V2,H1,'중앙 승강기(후면 우)'],['c3',V1,H2,'중앙 승강기(정면 좌)'],['c4',V2,H2,'중앙 승강기(정면 우)']].map(e=>e.concat([1,7]));
+(function(){
+  function cell(f,label,x,y,w,h,ax,ay,side){let kind='room',id=label;
+    if(label[0]==='@'){kind='door';id=label.slice(1)}else if(label[0]==='#'){kind='misc';id=label.slice(1)}
+    addCell({key:(kind==='door'?'@':'')+id,id,disp:id,b:'bon',f,x,y,w,h,ax,ay,side,kind,name:kind==='door'?'':(NAMES[label]||''),old:f===2&&!!NAMES[label],lab:kind==='door'?'본청 1층 '+id:''})}
+  const hrow=(f,arr,x0,x1,y,h,ay,side)=>{if(!arr)return;const w=(x1-x0)/arr.length;arr.forEach((l,i)=>cell(f,l,x0+i*w,y,w,h,x0+i*w+w/2,ay,side))};
+  const vcol=(f,arr,x,w,y0,y1,ax,side)=>{if(!arr)return;const h=Math.min((y1-y0)/arr.length,70),off=((y1-y0)-h*arr.length)/2;arr.forEach((l,i)=>cell(f,l,x,y0+off+i*h,w,h,ax,y0+off+i*h+h/2,side))};
+  for(const f of BLD.bon.floors){const d=FLOORS[f];
+    hrow(f,d.top,L,R,34,54,T,'후면(위쪽)');hrow(f,d.bottom,L,R,612,54,B,'정면(분수대 쪽)');
+    hrow(f,d.topIn,130,870,112,44,T,'후면(위쪽) 안쪽');hrow(f,d.botIn,130,870,544,44,B,'정면(분수대 쪽) 안쪽');
+    vcol(f,d.left,30,68,T+8,B-8,L,'좌측(소통관 쪽)');vcol(f,d.right,902,68,T+8,B-8,R,'우측');
+    (d.innerL||[]).forEach((col,i)=>{const x=126+i*64;vcol(f,col,x,58,180,520,(x+29-L<V1-x-29)?L:V1,'좌측 안쪽')});
+    (d.innerR||[]).forEach((col,i,a)=>{const x=816-(a.length-1-i)*64;vcol(f,col,x,58,180,520,(R-x-29<x+29-V2)?R:V2,'우측 안쪽')});
+    vcol(f,d.cL,382,54,255,445,V1,'중앙');vcol(f,d.cR,564,54,255,445,V2,'중앙');hrow(f,d.cT,440,560,202,40,H1,'중앙');hrow(f,d.cB,440,560,458,40,H2,'중앙')}
+})();
+
+/* 의원회관 */
+const HOE_ELEV=[['h1',880,360,'1호기 승강기',1,10],['h2',790,150,'2호기 승강기',1,10],['h3',575,150,'3호기 승강기',1,10],['h4',330,150,'4호기 승강기',1,10],['h5',330,570,'5호기 승강기',1,10],['h6',575,570,'6호기 승강기',1,10],['h7',790,570,'7호기 승강기',1,10],['h8',330,420,'8호기 승강기',2,6],['h9',330,300,'9호기 승강기',2,6]];
+function hoeSegs(f){const s=[[80,150,880,150],[80,570,880,570],[880,150,880,570]];if(f<=6)s.push([330,150,330,570]);if(f<=3)s.push([f===1?80:330,360,880,360]);return s}
+(function(){
+  function cell(f,raw,x,y,w,h,ax,ay){if(raw==='_')return;const m=raw.match(/^([ABCD])(\d[\d-]*)$/);let kind='room',id=raw,zone='',disp=raw,name='',sub='',key;
+    if(raw[0]==='@'){kind='door';id=raw.slice(1);disp=id;key='@h'+f}
+    else if(m){zone=m[1];id=m[2];key='h'+id;const mem=MEMBERS[id];if(mem){name=mem[0]+' 의원실';sub=mem[1]+' · '+mem[2]}else name=HOE_NAMES[raw]||''}
+    else{key='h:'+raw;name=raw;disp=raw.replace(/\(.*\)/,'')}
+    addCell({key,id,disp,zone,b:'hoe',f,x,y,w,h,ax,ay,side:zone?zone+'구역':'',kind,name,sub,mem:MEMBERS[id]&&m?MEMBERS[id][0]:'',lab:kind==='door'?'의원회관 '+id:''})}
+  const row=(f,arr,y,h,ay)=>{if(!arr)return;const w=790/12;arr.forEach((l,i)=>cell(f,l,80+i*w,y,w,h,80+i*w+w/2,ay))};
+  const col=(f,arr,x,w,y0,y1,ax)=>{if(!arr||!arr.length)return;const h=(y1-y0)/arr.length;arr.forEach((l,i)=>cell(f,l,x,y0+i*h,w,h,ax,y0+i*h+h/2))};
+  for(const f of BLD.hoe.floors){const d=HOE[f];CELLS['hoe:'+f]=[];
+    row(f,d.to,62,73,150);row(f,d.ti,165,73,150);row(f,d.bi,482,73,570);row(f,d.bo,585,73,570);
+    col(f,d.ro,895,74,160,560,880);col(f,d.ri,796,70,250,470,880);col(f,d.lc,252,68,250,470,330);
+    (d.center||[]).forEach(c=>cell(f,c[0],c[1],c[2],c[3],c[4],c[1]+c[3]/2,360));
+    if(d.door)cell(f,'@'+d.door[0],18,335,56,50,80,360)}
+})();
+const hoeMissing=Object.keys(MEMBERS).filter(r=>!ROOMS['h'+r]);
+
+/* 실내 그래프 */
+function buildIndoor(b,f,segs,elevs){const pts=[];segs.forEach(s=>{pts.push([s[0],s[1]],[s[2],s[3]])});
+  segs.forEach(h=>{if(h[1]!==h[3])return;segs.forEach(v=>{if(v[0]!==v[2])return;if(v[0]>=h[0]&&v[0]<=h[2]&&h[1]>=v[1]&&h[1]<=v[3])pts.push([v[0],h[1]])})});
+  elevs.filter(e=>f>=e[4]&&f<=e[5]).forEach(e=>pts.push([e[1],e[2]]));
+  const cells=(CELLS[b+':'+f]||[]).filter(c=>c.kind!=='misc');cells.forEach(c=>pts.push([c.ax,c.ay]));
+  const mine=[];pts.forEach(p=>{const k=nk(b,f,p[0],p[1]);if(!P[k]){P[k]={b,f,x:p[0],y:p[1]};mine.push(P[k])}});
+  const mpu=BLD[b].mpu;
+  segs.forEach(s=>{const hz=s[1]===s[3];const on=mine.filter(p=>hz?(p.y===s[1]&&p.x>=s[0]&&p.x<=s[2]):(p.x===s[0]&&p.y>=s[1]&&p.y<=s[3])).sort((a,c)=>hz?a.x-c.x:a.y-c.y);
+    for(let i=1;i<on.length;i++){const d=(hz?on[i].x-on[i-1].x:on[i].y-on[i-1].y)*mpu;link(nk(b,f,on[i-1].x,on[i-1].y),nk(b,f,on[i].x,on[i].y),d,d/1.1,d)}});
+  cells.forEach(c=>{const k='R:'+c.key;P[k]={b,f,x:c.x+c.w/2,y:c.y+c.h/2,room:c};const d=20*mpu;link(k,nk(b,f,c.ax,c.ay),d,d/1.1,d)})}
+function buildElev(b,elevs){elevs.forEach(e=>{const fs=BLD[b].floors.filter(f=>f>=e[4]&&f<=e[5]);fs.forEach(f=>{P[nk(b,f,e[1],e[2])].elev=e[3];P[nk(b,f,e[1],e[2])].eid=e[0]});
+  for(let i=0;i<fs.length;i++)for(let j=i+1;j<fs.length;j++){const sec=45+6*(fs[j]-fs[i]);link(nk(b,fs[i],e[1],e[2]),nk(b,fs[j],e[1],e[2]),sec*1.1,sec,0)}})}
+BLD.bon.floors.forEach(f=>buildIndoor('bon',f,BON_SEGS,BON_ELEV));buildElev('bon',BON_ELEV);
+BLD.hoe.floors.forEach(f=>buildIndoor('hoe',f,hoeSegs(f),HOE_ELEV));buildElev('hoe',HOE_ELEV);
+
+/* 외부 그래프 */
+const MPP=0.75;CELLS['out:0']=[];
+for(const k in OUT_NODES){const n=OUT_NODES[k];P['O:'+k]={b:'out',f:0,x:n[0],y:n[1],name:n[2]||''}}
+const olink=(a,b)=>{const d=Math.hypot(P[a].x-P[b].x,P[a].y-P[b].y)*MPP;link(a,b,d,d/1.1,d)};
+OUT_EDGES.forEach(e=>olink('O:'+e[0],'O:'+e[1]));
+const GATE={G1:'국회 1문(정문)',G2:'국회 2문',G5:'국회 5문'};
+OUT_PLACES.forEach(p=>{const c=addCell({key:'o:'+p[0],id:p[0],disp:p[0],b:'out',f:0,x:p[1]-1,y:p[2]-1,w:2,h:2,kind:'place',name:p[0],cat:p[4],side:'',lab:p[0]});P['R:'+c.key]={b:'out',f:0,x:p[1],y:p[2],room:c,name:p[0]}});
+OUT_PLACES.forEach(p=>olink('R:o:'+p[0],GATE[p[3]]?'R:o:'+GATE[p[3]]:'O:'+p[3]));
+olink('R:o:국회 3문','O:W2');
+[['@정문','dBonF'],['@후문','dBonB'],['@h2','dHoeF'],['@h1','dHoeB']].forEach(d=>link('R:'+d[0],'O:'+d[1],8,8,8));
+
+/* 지하통로: 회관 쪽 입구는 2호기 승강기, 본청 쪽은 자료 없음(가장 가까운 승강기로 안내) */
+P['TUN']={b:'tun',f:0,x:0,y:0};
+function setLink(mode){const ends=[];BLD.bon.floors.forEach(f=>BON_ELEV.forEach(e=>ends.push([nk('bon',f,e[1],e[2]),f,e[0]==='e3'?0:e[0]==='c3'?8:20])));
+  BLD.hoe.floors.forEach(f=>ends.push([nk('hoe',f,790,150),f,0]));
+  ends.forEach(e=>{unlink('TUN',e[0]);if(mode==='tunnel'){const ride=45+6*e[1];link('TUN',e[0],30+e[2]+ride*1.1,150+ride,0)}})}
+
+function dijkstra(src){const dist={},prev={},done={};dist[src]=0;const keys=Object.keys(G);
+  for(;;){let u=null,best=Infinity;for(const k of keys){if(!done[k]&&dist[k]!==undefined&&dist[k]<best){best=dist[k];u=k}}
+    if(u===null)break;done[u]=1;for(const e of G[u]){const nd=best+e[1];if(dist[e[0]]===undefined||nd<dist[e[0]]){dist[e[0]]=nd;prev[e[0]]=u}}}
+  return {dist,prev}}
+function pathTo(prev,dst){const out=[];let k=dst;while(k){out.unshift(k);k=prev[k]}return out}
+
+/* ───────── 2D 그리기 ───────── */
+function floorSVG(b,f,opt){opt=opt||{};if(b==='out')return outSVG(opt);
+  const segs=b==='bon'?BON_SEGS:hoeSegs(f),elevs=(b==='bon'?BON_ELEV:HOE_ELEV).filter(e=>f>=e[4]&&f<=e[5]);
+  let s='<svg viewBox="0 0 1000 720" role="img" aria-label="'+BLD[b].name+' '+f+'층 약도">';
+  s+='<path class="corr" d="'+segs.map(g=>'M'+g[0]+' '+g[1]+'L'+g[2]+' '+g[3]).join(' ')+'"/>';
+  if(b==='bon'){const d=FLOORS[f];if(!d.cT&&!(d.cL&&d.cL.length>2))s+='<rect class="void" x="440" y="250" width="120" height="200"/><path class="void" d="M440 250L560 450M560 250L440 450"/>';
+    if(f===7)s+='<text class="note" x="255" y="165">하늘정원</text><text class="note" x="745" y="165">하늘정원</text>'}
+  for(const c of CELLS[b+':'+f]){let cls='r'+(c.name?' named':'')+(c.kind==='door'?' door':'');if(opt.dest===c.key)cls+=' dest';if(opt.from===c.key)cls+=' from';
+    const two=b==='hoe'&&c.mem;const fs=b==='hoe'?(c.disp.length>6?8.5:11):(c.w<32?8.5:(c.w<40?10:(c.id.length>4?10.5:12)));
+    s+='<g '+(c.kind==='room'?'class="room" data-id="'+esc(c.key)+'"':'')+'><title>'+esc(label(c))+'</title><rect class="'+cls+'" x="'+(c.x+1).toFixed(1)+'" y="'+(c.y+1).toFixed(1)+'" width="'+(c.w-2).toFixed(1)+'" height="'+(c.h-2).toFixed(1)+'" rx="3"/>';
+    s+='<text x="'+(c.x+c.w/2).toFixed(1)+'" y="'+(c.y+c.h/2-(two?8:0)).toFixed(1)+'" font-size="'+fs+'"'+(two?' font-weight="700"':'')+'>'+esc(c.disp)+(two?'<tspan x="'+(c.x+c.w/2).toFixed(1)+'" dy="15" font-size="10.5" font-weight="400">'+esc(c.mem)+'</tspan>':'')+'</text></g>'}
+  if(opt.path&&opt.path.length>1)s+=pathSVG(opt.path);
+  elevs.forEach(e=>{s+='<circle class="ev" cx="'+e[1]+'" cy="'+e[2]+'" r="'+(b==='hoe'?11:7)+'"><title>'+e[3]+'</title></circle>'+(b==='hoe'?'<text x="'+e[1]+'" y="'+e[2]+'" font-size="10" font-weight="700" style="fill:#3b2a00">'+e[0].slice(1)+'</text>':'')});
+  if(b==='bon')s+='<text class="dir" x="500" y="16">▲ 후면(후문 쪽)</text><text class="dir" x="500" y="700">▼ 정면 · 분수대 방향</text><text class="dir" x="14" y="350" transform="rotate(-90 14 350)">소통관 방향</text><text class="dir" x="150" y="700">↙ 의원회관 방향</text>';
+  else s+='<text class="dir" x="560" y="24">▲ 북쪽(본청 방향)</text><text class="dir" x="986" y="360" transform="rotate(90 986 360)">전면 · 잔디광장 쪽</text><text class="zone" x="40" y="40" style="fill:#13264f">B</text><text class="zone" x="950" y="40" style="fill:#d6336c">A</text><text class="zone" x="40" y="700" style="fill:#c2520b">C</text><text class="zone" x="950" y="700" style="fill:#2b6c99">D</text>'+(f>=7?'<text class="note" x="450" y="360">B·C구역 사이 연결통로는 3~6층에만 있습니다</text>':'');
+  return s+'</svg>'}
+function pathSVG(pts){const a=pts[0],z=pts[pts.length-1];return '<polyline class="path" points="'+pts.map(p=>p.x+','+p.y).join(' ')+'"/><circle class="halo" cx="'+a.x+'" cy="'+a.y+'" r="20"/><circle class="me" cx="'+a.x+'" cy="'+a.y+'" r="8"/><circle class="end" cx="'+z.x+'" cy="'+z.y+'" r="6"/>'}
+function outSVG(opt){let s='<svg viewBox="190 90 680 500" role="img" aria-label="국회 경내 약도"><rect x="190" y="90" width="680" height="500" fill="#e6e9f0"/><path d="M700 90L870 90L870 250Z" fill="#cfe4f2"/><text class="note" x="820" y="130">한강</text>';
+  s+='<path class="road" d="'+OUT_EDGES.map(e=>{const a=OUT_NODES[e[0]],c=OUT_NODES[e[1]];return 'M'+a[0]+' '+a[1]+'L'+c[0]+' '+c[1]}).join(' ')+OUT_PLACES.map(p=>{const a=GATE[p[3]]?OUT_PLACES.find(q=>q[0]===GATE[p[3]]).slice(1,3):OUT_NODES[p[3]];return 'M'+p[1]+' '+p[2]+'L'+a[0]+' '+a[1]}).join(' ')+'"/>';
+  s+='<ellipse cx="455" cy="128" rx="34" ry="14" fill="#dfe3ec" stroke="#cfd5e2"/><circle cx="468" cy="385" r="11" fill="#cfe4f2" stroke="#9fc2da"/>';
+  OUT_SHAPES.forEach(h=>{const hot=opt.hot&&opt.hot.includes(h[0]);s+='<rect x="'+h[1]+'" y="'+h[2]+'" width="'+h[3]+'" height="'+h[4]+'" rx="6" class="bldg'+(hot?' hot':'')+'"/><text x="'+(h[1]+h[3]/2)+'" y="'+(h[2]+h[4]/2)+'" font-size="14" font-weight="700">'+h[0]+'</text>'});
+  s+='<circle cx="468" cy="226" r="20" fill="#d5dcea" stroke="#a3b0c8"/>';
+  if(opt.path&&opt.path.length>1)s+=pathSVG(opt.path);
+  CELLS['out:0'].forEach(c=>{const x=c.x+1,y=c.y+1,cls=opt.dest===c.key?'dest':opt.from===c.key?'from':'';const big=/건물/.test(c.cat);
+    s+='<g class="room" data-id="'+esc(c.key)+'"><title>'+esc(c.name)+'</title><circle cx="'+x+'" cy="'+y+'" r="'+(cls?8:5)+'" class="pin '+cls+'"/>'+(big&&!cls?'':'<text x="'+x+'" y="'+(y+(y>480?15:-12))+'" font-size="13" font-weight="600">'+esc(c.name.replace('국회의사당역 ','역 ').replace('(정문)',''))+'</text>')+'</g>'});
+  return s+'</svg>'}
+/* ───────── 3D 보기 (캔버스 직접 그리기, 외부 라이브러리 없음) ───────── */
+const BOXH=34;
+const TREES=[[-120,-60],[40,-110],[330,-120],[700,-115],[960,-100],[1120,-40],[1130,250],[1125,520],[1100,800],[820,840],[560,850],[250,845],[-20,830],[-125,600],[-130,300],[-90,110],[1010,860],[-110,760]];
+function plates(b,f){if(b==='bon')return [[18,22,964,656]];if(f<=2)return [[10,50,970,620]];const p=[[70,52,810,196],[70,472,810,196],[786,52,194,616]];if(f<=6)p.push([240,248,110,224]);return p}
+function make3D(host,getState,onFloor){
+  host.innerHTML='<div class="v3"><canvas></canvas><span class="v3badge">3D 약도 · 드래그로 회전 · 두 손가락으로 확대</span><div class="v3b"></div><div class="v3floors"></div><div class="v3zoom"><button data-z="1" aria-label="확대"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-1" aria-label="축소"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button data-z="0" aria-label="처음 시점"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg></button></div></div>';
+  const cv=host.querySelector('canvas'),ctx=cv.getContext('2d'),fl=host.querySelector('.v3floors'),bb=host.querySelector('.v3b');
+  const V={floor:'all',yaw:-0.62,zoom:1,b:null,panX:0,panY:0,focus:null};
+  let W=0,Hh=0,s=1,zc=0,sin=0,cos=1,ky=0.5,kz=0.85,cy=0.6,px=0,py=0,bh=BOXH,FH=95,FONT='"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  function proj(x,y,z){const dx=x-500,dy=y-350;const xr=dx*cos-dy*sin,yr=dx*sin+dy*cos;return [W/2-10+xr*s+px,Hh*cy+(yr*ky-(z-zc)*kz)*s+py,yr]}
+  function poly(pts,fill,stroke){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+  function box(x,y,w,h,z0,z1,top,sideA,sideB,line){const c=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],n=[[0,-1],[1,0],[0,1],[-1,0]];
+    for(let i=0;i<4;i++){const nyr=n[i][0]*sin+n[i][1]*cos;if(nyr<=0.001)continue;const a=c[i],b=c[(i+1)%4];const nxr=n[i][0]*cos-n[i][1]*sin;
+      poly([proj(a[0],a[1],z0),proj(b[0],b[1],z0),proj(b[0],b[1],z1),proj(a[0],a[1],z1)],nxr>0?sideA:sideB,line)}
+    poly(c.map(p=>proj(p[0],p[1],z1)),top,line)}
+  function tag(p,text,bg,fg){ctx.font='600 13px '+FONT;const w=ctx.measureText(text).width+16,h=26,x=Math.min(Math.max(p[0]-w/2,4),W-w-4),y=Math.max(p[1]-h-10,4);
+    ctx.strokeStyle=bg==='#fff'?'#c9d1dc':bg;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],y+h);ctx.stroke();
+    ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x,y,w,h,13);ctx.fill();ctx.stroke();ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,x+w/2,y+h/2+0.5)}
+  function tree(t){const p=proj(t[0],t[1],0),r=17*s;ctx.fillStyle='#8a6f52';ctx.fillRect(p[0]-1.5*s,p[1]-12*s,3*s,12*s);
+    ctx.fillStyle='#6b7a99';ctx.beginPath();ctx.arc(p[0],p[1]-22*s,r,0,7);ctx.fill();ctx.fillStyle='#8e9bb6';ctx.beginPath();ctx.arc(p[0]-4*s,p[1]-27*s,r*0.62,0,7);ctx.fill()}
+  function cur(){const st=getState()||{};const b=st.b||'bon';return {st,b}}
+  function draw(){const {st,b}=cur();const dpr=window.devicePixelRatio||1;W=host.clientWidth;if(!W)return;Hh=Math.round(Math.min(Math.max(W*1.02,340),560));
+    const s1=Math.max(W/1900*1.85,b==='bon'?0.78:0.62);if(V.floor!=='all')Hh=Math.round(Math.max(Hh,Math.min(560,720*0.7*s1+84)));
+    if(cv.width!==W*dpr||cv.height!==Hh*dpr){cv.width=W*dpr;cv.height=Hh*dpr;cv.style.height=Hh+'px'}
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);FH=BLD[b].FH;const allf=BLD[b].allf;
+    if(V.floor!=='all'&&!allf.includes(V.floor))V.floor='all';
+    const single=V.floor!=='all';
+    if(single){sin=0;cos=1;ky=0.7;kz=0.5;cy=0.5;bh=12;s=s1*V.zoom;zc=(V.floor-1)*FH;
+      if(V.focus){V.panX=-(V.focus.x-500)*s;V.panY=-(V.focus.y-350)*ky*s;V.focus=null}
+      const mx=Math.max(0,520*s-W/2+76),my=Math.max(0,380*ky*s-Hh/2+40);V.panX=Math.min(mx,Math.max(-mx,V.panX));V.panY=Math.min(my,Math.max(-my,V.panY));px=V.panX+10;py=V.panY}
+    else{sin=Math.sin(V.yaw);cos=Math.cos(V.yaw);ky=0.5;kz=0.85;cy=0.6;bh=BOXH;px=0;py=0;s=W/1900*V.zoom*(b==='hoe'?0.92:1);zc=(allf.length-1)*FH/2}
+    let lastTag=null;
+    const used=st.path?new Set(st.path.map(p=>p.f)):null;const destSet=new Set(st.dests||[]);
+    if(!single){poly([proj(-230,-200,-10),proj(1230,-200,-10),proj(1230,930,-10),proj(-230,930,-10)],'#e6e9f0');
+      poly([proj(-60,-40,-9),proj(1060,-40,-9),proj(1060,770,-9),proj(-60,770,-9)],'#f1f2f4','#e3e6ea');
+      TREES.map(t=>[t,proj(t[0],t[1],0)[2]]).filter(a=>a[1]<200).sort((a,c)=>a[1]-c[1]).forEach(a=>tree(a[0]))}
+    for(const f of (single?[V.floor]:allf)){const z=(f-1)*FH,ghost=used&&!single&&!used.has(f);ctx.globalAlpha=ghost?0.16:1;
+      plates(b,f).map(p=>[p,proj(p[0]+p[2]/2,p[1]+p[3]/2,0)[2]]).sort((a,c)=>a[1]-c[1]).forEach(a=>{const p=a[0];box(p[0],p[1],p[2],p[3],z-9,z,ghost?'#f3f5f8':'#f6f7f9','#d9dee5','#e6eaef','#d5dae2')});
+      const cells=(CELLS[b+':'+f]||[]).filter(c=>c.kind==='room');
+      if(!ghost)cells.map(c=>[c,proj(c.x+c.w/2,c.y+c.h/2,0)[2]]).sort((a,c)=>a[1]-c[1]).forEach(a=>{const c=a[0];
+        const isD=destSet.has(c.key)||st.to===c.key,isF=st.from===c.key;
+        const top=isD?'#d9620c':isF?'#13264f':c.name?'#ffffff':'#fbfbfc',sa=isD?'#8a3a07':isF?'#0c1a38':c.name?'#d3dbea':'#e2e6ec',sb=isD?'#a54509':isF?'#1b3263':c.name?'#e3e8f2':'#eceff3';
+        box(c.x+1.5,c.y+1.5,c.w-3,c.h-3,z,z+bh,top,sa,sb,isD||isF?null:'#cbd2db')});
+      if(single&&!ghost){const placed=[],hit=r=>placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
+        cells.map(c=>{const isD=destSet.has(c.key)||st.to===c.key,isF=st.from===c.key;return [c,isD?0:isF?1:c.mem?2:c.name?3:4,isD||isF]}).sort((a,c)=>a[1]-c[1]).forEach(a=>{const c=a[0],m=proj(c.x+c.w/2,c.y+c.h/2,z+bh),cw=c.w*s-3,ch=c.h*ky*s-2;
+          const num=/^\d/.test(c.id)?c.id:c.disp;let fn=14;ctx.font='700 14px '+FONT;let nw=ctx.measureText(num).width;for(const z2 of [12,10.5]){if(nw<=cw)break;fn=z2;ctx.font='700 '+z2+'px '+FONT;nw=ctx.measureText(num).width}if(nw>cw+2)return;
+          let name=c.mem||'',fm=12.5,mw=0;if(name){ctx.font='500 12.5px '+FONT;mw=ctx.measureText(name).width;if(mw>cw){fm=10.5;ctx.font='500 10.5px '+FONT;mw=ctx.measureText(name).width}if(mw>cw+3||ch<fn+fm+2)name=''}
+          const h=name?fn+fm+3:fn,w=Math.max(nw,mw),r=[m[0]-w/2,m[1]-h/2,m[0]+w/2,m[1]+h/2];if(hit(r))return;placed.push(r);
+          ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=a[2]?'#fff':'#1b2233';ctx.font='700 '+fn+'px '+FONT;ctx.fillText(num,m[0],m[1]-(name?(fm+3)/2:0));
+          if(name){ctx.fillStyle=a[2]?'#fff':'#4a5266';ctx.font='500 '+fm+'px '+FONT;ctx.fillText(name,m[0],m[1]+(fn+3)/2)}})}
+      if(b==='bon'&&f===3&&!ghost&&!single){const m=proj(500,350,z);ctx.fillStyle='#555d6e';ctx.font='500 13px '+FONT;ctx.textAlign='center';ctx.fillText('3층 · 배치 자료 없음',m[0],m[1])}
+      if(!single){const corner=[[18,678],[982,678],[18,22],[982,22]].map(c=>proj(c[0],c[1],z)).sort((a,c)=>a[0]-c[0])[0];ctx.globalAlpha=ghost?0.45:1;
+        if(lastTag===null||lastTag-corner[1]>=20||(used&&used.has(f)&&lastTag-corner[1]>=12)){lastTag=corner[1];ctx.fillStyle='#fff';ctx.strokeStyle='#d5dae2';ctx.beginPath();ctx.roundRect(corner[0]-36,corner[1]-9,32,18,9);ctx.fill();ctx.stroke();ctx.fillStyle='#555d6e';ctx.font='700 12px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f+'F',corner[0]-20,corner[1]+0.5)}}}
+    ctx.globalAlpha=1;
+    if(!single&&b==='bon'){const zt=6*FH+BOXH+2,c=proj(500,350,zt),rx=150*s,ry=75*s,hh=150*s;ctx.globalAlpha=used?0.25:0.92;
+      const g=ctx.createLinearGradient(c[0]-rx,0,c[0]+rx,0);g.addColorStop(0,'#c9d2e3');g.addColorStop(0.45,'#edf0f6');g.addColorStop(1,'#adb9cf');
+      ctx.fillStyle='#e9edf1';ctx.strokeStyle='#cfd6de';ctx.beginPath();ctx.ellipse(c[0],c[1],rx*1.12,ry*1.12,0,0,7);ctx.fill();ctx.stroke();
+      ctx.fillStyle=g;ctx.strokeStyle='#a3b0c8';ctx.beginPath();ctx.moveTo(c[0]-rx,c[1]);ctx.bezierCurveTo(c[0]-rx,c[1]-hh*1.25,c[0]+rx,c[1]-hh*1.25,c[0]+rx,c[1]);ctx.ellipse(c[0],c[1],rx,ry,0,0,Math.PI);ctx.fill();ctx.stroke();ctx.globalAlpha=1}
+    if(!single)TREES.map(t=>[t,proj(t[0],t[1],0)[2]]).filter(a=>a[1]>=200).sort((a,c)=>a[1]-c[1]).forEach(a=>tree(a[0]));
+    if(st.path&&st.path.length>1){const isRoom=p=>p.room&&p.room.kind==='room';const pts=st.path.filter(p=>!single||(p.f===V.floor&&!isRoom(p))).map(p=>proj(p.x,p.y,(p.f-1)*FH+6));
+      if(pts.length>1){ctx.lineCap='round';ctx.lineJoin='round';for(const lw of [[9,'#ffffff'],[5,'#13264f']]){ctx.lineWidth=lw[0];ctx.strokeStyle=lw[1];ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()}}
+      const a=st.path[0],e=st.path[st.path.length-1];
+      if(!single||a.f===V.floor){const p=proj(a.x,a.y,(a.f-1)*FH+6);ctx.fillStyle='#13264f';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(p[0],p[1],6,0,7);ctx.fill();ctx.stroke();if(!(single&&isRoom(a)))tag(p,st.fromLabel||'출발','#fff','#161c2a')}
+      if((!single||e.f===V.floor)&&!(single&&isRoom(e)))tag(proj(e.x,e.y,(e.f-1)*FH+bh),st.toLabel||'도착','#d9620c','#fff')}
+    else if(!single&&st.dests)st.dests.forEach(id=>{const c=ROOMS[id];if(c&&c.kind==='room'&&c.b===b)tag(proj(c.x+c.w/2,c.y+c.h/2,(c.f-1)*FH+BOXH),c.id+(/^\d/.test(c.id)?'호':''),'#fff','#161c2a')});
+    ctx.fillStyle='#555d6e';ctx.font='500 13px '+FONT;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText((b==='bon'?'본청':'의원회관')+(single?' '+V.floor+'층':'')+(b==='bon'?' · 아래쪽이 분수대 방향':' · 오른쪽이 전면(잔디광장) 방향'),W/2,Hh-12)}
+  function focusOf(f){if(f==='all')return null;const {st,b}=cur();if(st.path){const p=st.path.filter(q=>q.f===f);if(p.length)return p[p.length-1]}const d=(st.dests||[]).map(id=>ROOMS[id]).find(c=>c&&c.b===b&&c.f===f);return d?{x:d.x+d.w/2,y:d.y+d.h/2}:null}
+  function chips(){const {st,b}=cur();const fs=st.path?[...new Set(st.path.map(p=>p.f))]:BLD[b].floors;
+    fl.innerHTML='<button data-f="all" aria-pressed="'+(V.floor==='all')+'">전체</button>'+fs.slice().sort((a,c)=>c-a).map(f=>'<button data-f="'+f+'" aria-pressed="'+(V.floor===f)+'">'+f+'<small>F</small></button>').join('');
+    host.querySelector('.v3badge').textContent=V.floor==='all'?'3D 약도 · 드래그로 회전 · 두 손가락으로 확대':'한 층 보기 · 드래그로 이동 · ＋－로 확대';
+    bb.innerHTML=(st.bs&&st.bs.length>1)?st.bs.map(x=>'<button data-b="'+x+'" aria-pressed="'+(x===b)+'">'+BLD[x].name+'</button>').join(''):''}
+  fl.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;V.floor=t.dataset.f==='all'?'all':+t.dataset.f;V.zoom=1;V.panX=V.panY=0;V.focus=focusOf(V.floor);chips();draw();if(onFloor&&V.floor!=='all')onFloor(V.floor)});
+  bb.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;V.b=t.dataset.b;V.floor='all';chips();draw()});
+  host.querySelector('.v3zoom').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const z=+t.dataset.z;if(z===0){V.yaw=-0.62;V.zoom=1;V.panX=V.panY=0;V.focus=focusOf(V.floor)}else V.zoom=Math.min(3,Math.max(0.6,V.zoom*(z>0?1.25:0.8)));draw()});
+  let drag=null;const pts=new Map();let pinch=null;const xy=()=>[...pts.values()];
+  cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);
+    if(pts.size===2){const v=xy();pinch={d:Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]),zoom:V.zoom,mx:(v[0][0]+v[1][0])/2,my:(v[0][1]+v[1][1])/2,panX:V.panX,panY:V.panY};drag=null}else drag={x:e.clientX,y:e.clientY,yaw:V.yaw,panX:V.panX,panY:V.panY,touch:e.pointerType==='touch'}});
+  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pinch&&pts.size===2){const v=xy();V.zoom=Math.min(3,Math.max(0.6,pinch.zoom*Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])/pinch.d));if(V.floor!=='all'){V.panX=pinch.panX+(v[0][0]+v[1][0])/2-pinch.mx;V.panY=pinch.panY+(v[0][1]+v[1][1])/2-pinch.my}draw()}
+    else if(drag){if(V.floor!=='all'){V.panX=drag.panX+e.clientX-drag.x;if(!drag.touch)V.panY=drag.panY+e.clientY-drag.y}else V.yaw=drag.yaw+(e.clientX-drag.x)*0.008;draw()}});
+  ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{pts.delete(e.pointerId);pinch=null;drag=null}));
+  cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();V.zoom=Math.min(3,Math.max(0.6,V.zoom*(e.deltaY<0?1.1:0.9)));draw()},{passive:false});
+  window.addEventListener('resize',draw);
+  return {draw(){chips();draw()},view:V}}
+/* ───────── 상태 · UI ───────── */
+const $=id=>document.getElementById(id);
+const isNum=id=>/^\d/.test(id);
+function label(c){if(c.kind==='door'||c.kind==='place')return c.lab;
+  if(c.b==='hoe')return isNum(c.id)?'회관 '+c.id+'호'+(c.name?' '+c.name:''):'회관 '+c.name;
+  return '본청 '+c.id+(isNum(c.id)?'호':'')+(c.name&&c.name!==c.id?' '+c.name:'')}
+function short(c){if(c.kind!=='room')return c.lab;return (c.b==='hoe'?'회관 ':'본청 ')+(isNum(c.id)?c.id+'호':c.disp)}
+const where=c=>c.b==='out'?'외부':BLD[c.b].name+' '+c.f+'층';
+const numSort=(a,b)=>a.id.localeCompare(b.id,'ko',{numeric:true});
+const pickable=Object.values(ROOMS).filter(c=>c.kind==='room'||c.kind==='place');
+pickable.forEach(c=>{let h=c.id+' '+c.disp+' '+c.name+' '+(c.sub||'')+' '+where(c)+(c.b==='hoe'?' 회관 의원회관':c.b==='bon'?' 본청 본관':' 외부');for(const k in ALIAS)if(c.name.includes(k))h+=' '+ALIAS[k];c.hay=h.toLowerCase()});
+const oldTag=c=>c.old?'<span class="old">확인 필요</span>':'';
+
+const S={link:'tunnel',step:0,startMode:'door',door:'@후문',startRoom:null,dests:[],order:'fast',legs:[],seg:0,ab:'bon',af:{bon:6,hoe:7,out:0},atlas:false};
+const STEPS=[...document.querySelectorAll('.step')];
+const CTA=['방문할 곳 선택','방문 순서 선택','경로 찾기','방문 체크리스트 열기'];
+const startKey=()=>S.startMode==='door'?S.door:S.startRoom;
+
+function radio(groupId,cb){$(groupId).addEventListener('click',e=>{const b=e.target.closest('[role=radio]');if(!b)return;
+  $(groupId).querySelectorAll('[role=radio]').forEach(x=>x.setAttribute('aria-checked',x===b));cb(b.dataset.v);render()})}
+radio('startMode',v=>{S.startMode=v;$('doorBox').style.display=v==='door'?'block':'none';$('roomBox').style.display=v==='room'?'block':'none'});
+radio('order',v=>S.order=v);radio('link',v=>S.link=v);
+$('doorSel').innerHTML='<optgroup label="본청"><option value="@후문">본청 1층 후문</option><option value="@정문">본청 1층 정문</option></optgroup><optgroup label="의원회관"><option value="@h2">의원회관 2층 전면출입구</option><option value="@h1">의원회관 1층 후면출입구</option></optgroup>'+
+  ['지하철','출입문','건물','시설'].map(cat=>'<optgroup label="외부 · '+cat+'">'+CELLS['out:0'].filter(c=>c.cat===cat).map(c=>'<option value="'+esc(c.key)+'">'+esc(c.name)+'</option>').join('')+'</optgroup>').join('');
+$('doorSel').addEventListener('change',e=>{S.door=e.target.value;render()});
+
+function search(v){v=v.trim().toLowerCase();if(!v)return[];const t=v.split(/\s+/);
+  return pickable.filter(c=>t.every(x=>c.hay.includes(x))).sort((a,b)=>((b.id===v)-(a.id===v))||(b.id.startsWith(v)-a.id.startsWith(v))||(!!b.name-!!a.name)||numSort(a,b)).slice(0,40)}
+function rowHTML(c){const id=c.kind==='place'?'외부':c.b==='hoe'?c.disp:c.id;
+  return '<button type="button" data-id="'+esc(c.key)+'"><b>'+esc(id.length>7?id.slice(0,6)+'…':id)+'</b><span>'+esc(c.name&&c.name!==id?c.name:(c.kind==='room'?'(정보 없음)':c.name))+oldTag(c)+(c.sub?'<i>'+esc(c.sub)+'</i>':'')+'</span><small>'+where(c)+'</small></button>'}
+function wireSearch(inp,box,onPick){
+  const show=()=>{const v=inp.value;if(!v.trim()||v.includes(',')){box.style.display='none';return}
+    const h=search(v);box.innerHTML=h.length?h.map(rowHTML).join(''):'<button type="button" disabled>검색 결과가 없습니다</button>';box.style.display='block'};
+  inp.addEventListener('input',show);inp.addEventListener('focus',show);
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;onPick(b.dataset.id);inp.value='';box.style.display='none'})}
+wireSearch($('sq'),$('ssug'),id=>{S.startRoom=id;render()});
+wireSearch($('q'),$('sug'),id=>{addDest(id)});
+
+function addDest(id){const c=ROOMS[id];if(!c||c.kind==='door'&&false)return false;if(!S.dests.includes(id))S.dests.push(id);render();return true}
+function addFromInput(){const v=$('q').value.trim();if(!v)return;const miss=[],both=[];
+  if(/^[\d\-\s,본청회관의원]+$/.test(v)){v.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{const n=x.replace(/[^\d-]/g,''),wantH=/회관/.test(x),wantB=/본청/.test(x);
+      const hb=ROOMS[n]&&ROOMS[n].b==='bon'?n:null,hh=ROOMS['h'+n]?'h'+n:null;
+      if(wantH&&hh)addDest(hh);else if(wantB&&hb)addDest(hb);else if(hb&&hh)both.push(n);else if(hb||hh)addDest(hb||hh);else miss.push(x)})}
+  else{const h=search(v);if(h.length)addDest(h[0].key);else miss.push(v)}
+  $('addMsg').textContent=(both.length?'본청과 의원회관에 모두 있는 호수예요: '+both.join(', ')+' → "회관 701"처럼 건물을 붙이거나 목록에서 골라 주세요. ':'')+(miss.length?'찾지 못했어요: '+miss.join(', '):'');$('q').value='';$('sug').style.display='none'}
+$('addBtn').addEventListener('click',addFromInput);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addFromInput()}});
+$('clr').addEventListener('click',()=>{S.dests=[];render()});
+$('dlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.dests.splice(+b.dataset.i,1);render()});
+$('dtab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('dtab').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $('tSearch').style.display=b.dataset.v==='search'?'block':'none';$('tGroup').style.display=b.dataset.v==='group'?'block':'none'});
+const GROUPS={};
+pickable.filter(c=>c.name).forEach(c=>{let g;if(c.b==='out')g='외부 · 시설·출입문';else if(c.b==='hoe')g='의원회관 '+c.f+'층';
+  else{const m=c.name.match(/^(\S+위)\s/);g='본청 · '+(m?(m[1]==='산자위'?'산자중기위':m[1]):(c.f===2&&/더불어민주당|국민의힘/.test(c.name)?'교섭단체(2층)':'사무처·편의시설 '+c.f+'층'))}
+  (GROUPS[g]=GROUPS[g]||[]).push(c)});
+const gKeys=Object.keys(GROUPS).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));
+$('grp').innerHTML=gKeys.map(g=>'<option>'+esc(g)+'</option>').join('');$('grp').value='의원회관 7층';
+function renderPick(){$('pick').innerHTML=GROUPS[$('grp').value].sort(numSort).map(rowHTML).join('')}
+$('grp').addEventListener('change',renderPick);
+$('pick').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)addDest(b.dataset.id)});
+
+/* 경로 계산 */
+function legOf(cur,id,prev){const keys=pathTo(prev,'R:'+id);let sec=0,m=0,tun=false;for(let i=1;i<keys.length;i++){const e=EDGE[keys[i-1]+'|'+keys[i]];sec+=e.sec;m+=e.m;if(P[keys[i]].b==='tun')tun=true}
+  return {from:cur.slice(2),to:id,keys,sec,meters:m,tun}}
+function compute(){setLink(S.link);let cur='R:'+startKey();const rest=S.dests.filter(d=>d!==startKey());const legs=[];
+  const nearest=r=>{const {dist,prev}=dijkstra(cur);r.sort((x,y)=>dist['R:'+x]-dist['R:'+y]);const id=r.shift();legs.push(legOf(cur,id,prev));cur='R:'+id};
+  if(S.order==='fast'){while(rest.length)nearest(rest)}
+  else{const dir=S.order==='high'?-1:1;const left=rest.slice();
+    while(left.length){const {dist}=dijkstra(cur);left.sort((x,y)=>dist['R:'+x]-dist['R:'+y]);const b=ROOMS[left[0]].b;const grp=left.filter(d=>ROOMS[d].b===b);grp.forEach(d=>left.splice(left.indexOf(d),1));
+      const fl=[...new Set(grp.map(d=>ROOMS[d].f))].sort((a,c)=>dir*(a-c));for(const f of fl){const r=grp.filter(d=>ROOMS[d].f===f);while(r.length)nearest(r)}}}
+  S.legs=legs;S.seg=0}
+function legSegs(lg){const segs=[];lg.keys.forEach(k=>{const p=P[k],z=p.b==='tun'?'tun':p.b+':'+p.f;if(!segs.length||segs[segs.length-1].z!==z)segs.push({z,b:p.b,f:p.f,n:[]});segs[segs.length-1].n.push(p)});return segs}
+const eul=w=>{const c=w.charCodeAt(w.length-1);return w+((c>=0xAC00&&(c-0xAC00)%28&&(c-0xAC00)%28!==8)?'으로':'로')};
+function outText(a){const nm=[];a.n.forEach(p=>{if(p.name&&nm[nm.length-1]!==p.name)nm.push(p.name)});return nm.length>1?'밖에서 '+nm.join(' → ')+' 순서로 걸어가세요.':nm.length?'밖에서 '+nm[0]+' 쪽으로 걸어가세요.':'밖으로 이동하세요.'}
+function legSteps(lg){const segs=legSegs(lg),out=[],nm=s=>BLD[s.b].name+' '+s.f+'층';
+  for(let i=0;i<segs.length-1;i++){const a=segs[i],c=segs[i+1],last=a.n[a.n.length-1];
+    if(a.b==='out'){out.push(['out',outText(a)]);out.push(['door',eul(c.n[0].room.lab)+' 들어가세요.'])}
+    else if(a.b==='tun'){out.push(['tunnel','지하통로를 따라 '+BLD[c.b].name+' 쪽으로 이동하세요.'+(c.b==='hoe'?' 의원회관 쪽 입구는 2호기 승강기 앞입니다.':'')]);
+      out.push(['lift','지하층에서 '+c.n[0].elev+'를 타고 '+c.f+'층에서 내리세요.'])}
+    else if(c.b==='tun'){out.push(['walk',nm(a)+' 복도를 따라 '+last.elev+'까지 이동하세요.']);out.push(['lift',nm(a)+'에서 '+last.elev+'를 타고 지하층으로 내려가세요.'+(a.b==='hoe'?' 지하통로 입구가 바로 앞입니다.':'')])}
+    else if(c.b==='out')out.push(['door',nm(a)+' 복도를 따라 '+eul(last.room.id)+' 나가세요.']);
+    else{out.push(['walk',nm(a)+' 복도를 따라 '+last.elev+'까지 이동하세요.']);const r=['lift',nm(a)+'에서 '+last.elev+'를 타고 '+c.f+'층에서 내리세요.'];r.ride=1;out.push(r)}}
+  const z=ROOMS[lg.to],ls=segs[segs.length-1];
+  if(z.kind==='place'){if(ls.n.length>1)out.push(['out',outText(ls)])}
+  else if(z.kind==='door')out.push(['walk',nm(ls)+' 복도를 따라 '+z.id+'까지 이동하세요.']);
+  else out.push(['walk',nm(ls)+(z.side?' '+z.side:'')+' 복도를 따라 '+(z.b==='hoe'?z.disp:z.id)+(isNum(z.id)?'호':'')+' 앞까지 이동하세요.']);
+  out.push(['pin',label(z)+' 도착'+(z.old?' (부서 확인 필요)':''),1]);return out}
+const mins=s=>'약 '+Math.max(1,Math.round(s/60))+'분';
+function legMaps(lg){return legSegs(lg).filter(s=>s.b!=='tun').map(sg=>{const focus=sg.n[sg.n.length-1].x,pts=sg.b==='out'?sg.n:sg.n.filter(q=>!q.room);
+  const fr=ROOMS[lg.from],to=ROOMS[lg.to],same=c=>c.b===sg.b&&c.f===sg.f;
+  return '<div class="flabel">'+(sg.b==='out'?'외부(경내)':BLD[sg.b].name+' '+sg.f+'층')+'</div><div class="mapbox'+(sg.b==='out'?' outmap':'')+'" data-focus="'+(sg.b==='out'?-1:focus)+'">'+floorSVG(sg.b,sg.f,{path:pts,dest:same(to)?lg.to:null,from:same(fr)?lg.from:null})+'</div>'}).join('')}
+let r3b=null;
+function renderRoute(){const n=S.legs.length,lg=S.legs[S.seg];if(!lg)return;const fr=ROOMS[lg.from],to=ROOMS[lg.to];
+  $('nowAt').textContent=label(fr);$('segNo').textContent=(S.seg+1)+' / '+n+' 구간';$('segTo').textContent=label(to)+'까지';
+  $('segMeta').textContent=mins(lg.sec)+' · '+(where(fr)===where(to)?where(fr):where(fr)+' → '+where(to));
+  $('prevSeg').disabled=S.seg===0;$('nextSeg').disabled=S.seg===n-1;
+  $('rsteps').innerHTML=legSteps(lg).map(s=>'<li data-i="'+s[0]+'"'+(s[2]?' class="arr"':'')+'><span>'+esc(s[1])+'</span></li>').join('');
+  $('extNote').style.display=lg.tun?'block':'none';
+  $('arrive').textContent=S.seg<n-1?(short(to)+' 도착 · 다음 구간 안내'):'마지막 목적지입니다 · 처음 구간 다시 보기';
+  const bs=[...new Set(legSegs(lg).map(s=>s.b).filter(b=>b==='bon'||b==='hoe'))];r3b=bs.includes(to.b)?to.b:bs[bs.length-1]||null;
+  $('r3d').style.display=r3b?'block':'none';if(r3b){route3d.view.floor='all';route3d.view.b=null;route3d.draw()}
+  $('maps').innerHTML=legMaps(lg);
+  document.querySelectorAll('#maps .mapbox').forEach(b=>{if(+b.dataset.focus<0)return;const w=b.firstElementChild.getBoundingClientRect().width;b.scrollLeft=Math.max(0,(+b.dataset.focus/1000)*w-b.clientWidth/2)});
+  const tot=S.legs.reduce((a,l)=>a+l.sec,0),m=S.legs.reduce((a,l)=>a+l.meters,0),anyT=S.legs.some(l=>l.tun);
+  $('etaL').textContent='예상 이동시간 · '+n+'곳 방문';$('etaV').textContent=mins(tot)+' · 약 '+Math.round(m)+'m'+(anyT?' + 지하통로':'');
+  $('etaNote').textContent='약도 환산 · 참고용 (실제 거리·승강기 대기시간과 다를 수 있음)'+(anyT?' · 지하통로 구간은 약 5분으로 가정':'');
+  $('all').innerHTML=S.legs.map(l=>'<li><b>'+esc(label(ROOMS[l.from]))+' → '+esc(label(ROOMS[l.to]))+'</b><br>'+legSteps(l).slice(0,-1).map(s=>esc(s[1])).join(' ')+'</li>').join('');
+  $('chkList').innerHTML=S.legs.map(l=>'<label><input type="checkbox"><span>'+esc(label(ROOMS[l.to]))+' ('+where(ROOMS[l.to])+')</span></label>').join('')}
+$('prevSeg').addEventListener('click',()=>{S.seg--;renderRoute()});
+$('nextSeg').addEventListener('click',()=>{S.seg++;renderRoute()});
+$('arrive').addEventListener('click',()=>{const old=[...$('chkList').querySelectorAll('input')].map(b=>b.checked);const i=S.seg;S.seg=S.seg<S.legs.length-1?S.seg+1:0;renderRoute();
+  $('chkList').querySelectorAll('input').forEach((b,k)=>{b.checked=old[k]||k===i});window.scrollTo({top:0,behavior:'smooth'})});
+$('copy').addEventListener('click',()=>{const t='[국회 네비] '+label(ROOMS[startKey()])+' 출발\n'+S.legs.map((l,i)=>(i+1)+'. '+label(ROOMS[l.to])+' ('+where(ROOMS[l.to])+')\n   '+legSteps(l).slice(0,-1).map(s=>s[1]).join(' ')).join('\n');
+  const done=ok=>{$('copy').textContent=ok?'복사했어요':'복사가 막혀 있어요 · 구간별 전체 안내를 길게 눌러 복사하세요';setTimeout(()=>$('copy').textContent='경로 복사',2500)};
+  try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false))}catch(e){done(false)}});
+
+/* 안내도 */
+function renderAtlas(){const b=S.ab,f=S.af[b];
+  $('abld').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===b));
+  $('atitle').textContent=b==='bon'?'국회의사당 본관(본청)':b==='hoe'?'국회 의원회관':'국회 경내(외부)';
+  $('amode').style.display=b==='out'?'none':'grid';const flat=b==='out'||$('amode').querySelector('[data-v=flat]').getAttribute('aria-selected')==='true';
+  $('a3d').style.display=flat?'none':'block';$('aflat').style.display=flat?'block':'none';
+  $('tabs').style.display=b==='out'?'none':'flex';$('tabs').innerHTML=BLD[b].floors.map(x=>'<button role="tab" aria-selected="'+(x===f)+'" data-f="'+x+'">'+x+'층</button>').join('');
+  $('browse').className='mapbox'+(b==='out'?' outmap':'');$('browse').innerHTML=floorSVG(b,f);
+  $('ahint').textContent=b==='out'?'경내 약도입니다. 건물 위치와 길은 안내도를 보고 단순화한 것이라 실제와 다를 수 있어요. 점을 누르면 방문할 곳에 추가됩니다.':b==='hoe'?'숫자가 적힌 주황 점 = 승강기 호기. 방을 누르면 방문할 곳에 추가돼요. 오른쪽이 전면(2층 전면출입구) 방향입니다.':'평면 보기나 아래 목록에서 방을 누르면 방문할 곳에 추가돼요. 주황 점 = 승강기(배치도 기준 근사 위치) · 아래쪽이 분수대(정면) 방향';
+  $('alist').innerHTML=CELLS[b+':'+f].filter(c=>(c.kind==='room'||c.kind==='place')&&c.name).sort(numSort).map(rowHTML).join('');
+  if(!flat)atlas3d.draw()}
+$('abld').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ab=b.dataset.v;atlas3d.view.floor='all';renderAtlas()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.af[S.ab]=+b.dataset.f;renderAtlas()});
+function atlasPick(e){const g=e.target.closest('[data-id]');if(!g)return;if(addDest(g.dataset.id))$('fmsg').textContent=short(ROOMS[g.dataset.id])+' 추가됨 · 방문할 곳 '+S.dests.length+'곳'}
+$('browse').addEventListener('click',atlasPick);$('alist').addEventListener('click',atlasPick);
+$('btnMap').addEventListener('click',()=>{S.atlas=!S.atlas;render();window.scrollTo(0,0)});
+$('amode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('amode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));renderAtlas()});
+
+/* 3D */
+const route3d=make3D($('r3d'),()=>{const lg=S.legs[S.seg];if(!lg||!r3b)return {};const bs=[...new Set(legSegs(lg).map(s=>s.b).filter(b=>b==='bon'||b==='hoe'))];const b=route3d&&route3d.view.b&&bs.includes(route3d.view.b)?route3d.view.b:r3b;
+  const pts=lg.keys.map(k=>P[k]).filter(q=>q.b===b),to=ROOMS[lg.to],fr=ROOMS[lg.from];
+  return {b,bs,path:pts,from:lg.from,to:lg.to,fromLabel:fr.b===b?short(fr).replace(/^(본청|회관) /,''):'들어오는 곳',toLabel:to.b===b?'도착 · '+short(to).replace(/^(본청|회관) /,''):'나가는 곳'}});
+const atlas3d=make3D($('a3d'),()=>({b:S.ab==='out'?'bon':S.ab,dests:S.dests}),f=>{S.af[S.ab]=f;renderAtlas()});
+
+/* 단계 이동 */
+function canNext(){if(S.step===0)return !!startKey();if(S.step===1)return S.dests.filter(d=>d!==startKey()).length>0;return true}
+function go(n){S.step=n;S.atlas=false;if(n===3){compute();$('chk').style.display='none'}render();if(n===3)renderRoute();window.scrollTo(0,0)}
+$('cta').addEventListener('click',()=>{if(S.atlas){S.atlas=false;if(S.step===0&&S.dests.length&&startKey())S.step=1;render();window.scrollTo(0,0);return}
+  if(S.step<3){if(canNext())go(S.step+1)}else{const c=$('chk');c.style.display=c.style.display==='none'?'block':'none';if(c.style.display==='block')c.scrollIntoView({behavior:'smooth',block:'center'});render()}});
+$('back').addEventListener('click',()=>{if(S.atlas){S.atlas=false;render();return}go(S.step===3?1:S.step-1)});
+document.querySelector('.sum').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.go)});
+
+function render(){
+  STEPS.forEach((s,i)=>s.classList.toggle('on',!S.atlas&&i===S.step));$('atlas').style.display=S.atlas?'block':'none';
+  $('btnMap').textContent=S.atlas?'안내도 닫기':'안내도';
+  $('pName').textContent=S.atlas?'안내도':STEPS[S.step].dataset.name;$('pNum').textContent=(S.step+1)+' / 4';
+  [...$('bars').children].forEach((b,i)=>{b.className=i===S.step?'on':(i<S.step?'past':'')});
+  $('sNow').textContent=S.startRoom?('선택됨: '+label(ROOMS[S.startRoom])+' ('+where(ROOMS[S.startRoom])+')'):'';
+  $('cnt').textContent=S.dests.length;
+  const sk=startKey(),bs=new Set(S.dests.map(d=>ROOMS[d].b));if(sk)bs.add(ROOMS[sk].b);$('linkBox').style.display=(bs.has('bon')&&bs.has('hoe'))?'block':'none';
+  $('dlist').innerHTML=S.dests.length?S.dests.map((id,i)=>'<li><span class="n">'+(i+1)+'</span><span>'+esc(label(ROOMS[id]))+oldTag(ROOMS[id])+'</span><button aria-label="삭제" data-i="'+i+'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>').join(''):'<li class="none">목적지를 추가해 주세요</li>';
+  if(sk)$('sumS').textContent=label(ROOMS[sk]);$('sumD').textContent=S.dests.length+'곳';
+  $('back').style.display=(S.step===0&&!S.atlas)?'none':'block';$('back').textContent=S.atlas?'닫기':(S.step===3?'조건 수정':'이전');
+  $('cta').textContent=S.atlas?'선택 완료':(S.step===3&&$('chk').style.display==='block'?'방문 체크리스트 닫기':CTA[S.step]);$('cta').disabled=!S.atlas&&!canNext();
+  if(!S.atlas)$('fmsg').textContent=S.step===0&&!sk?'출발할 호실을 선택해 주세요.':S.step===1?(S.dests.length?S.dests.length+'곳을 선택했어요. 더 추가하거나 다음으로 이동하세요.':'방문할 곳을 한 곳 이상 추가해 주세요.'):S.step===3?'도착할 때마다 체크리스트에 표시할 수 있어요.':'';
+  if(S.atlas)renderAtlas()}
+$('doorSel').value=S.door;renderPick();render();document.fonts&&document.fonts.ready.then(()=>{if(S.atlas)atlas3d.draw();else if(S.step===3)route3d.draw()});
+
+</script>
+</body>
+</html>
