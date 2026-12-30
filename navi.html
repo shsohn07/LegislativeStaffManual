@@ -12,6 +12,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-text-size-adjust:100%;padding-bottom:140px;word-break:keep-all;overflow-wrap:anywhere;caret-color:var(--pri);accent-color:var(--pri)}
 ::selection{background:var(--pri);color:#fff}
+/* 모바일에서 열렸을 때(부모 화면이 data-mo=1을 붙여 준다): 회색 바탕 + 흰 카드 + 파란 강조색 */
+html[data-mo="1"]{--bg:#F2F4F6;--card2:#F2F4F6;--ink:#191F28;--sub:#6B7684;--line:#E5E8EB;--pri:#3182F6;--pri-soft:#E8F3FF;--room-line:#D1D6DB;--map:#E5E8EB;--sh:none;--sh-s:0 1px 4px rgba(0,27,55,.10)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;transition:background .15s,box-shadow .15s,transform .1s}
 button:active:not(:disabled){transform:scale(.98)}
