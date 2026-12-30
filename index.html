@@ -3193,6 +3193,7 @@ ol.steps>li .fg{margin-left:0}
 .rtg{display:inline-block;font-style:normal;font-size:12px;font-weight:800;line-height:1.5;padding:1px 9px;border-radius:999px;margin:0 5px 3px 0;border:1px solid transparent}
 .rt-f{background:#E7F0FF;color:#1F3F9A;border-color:#C9DAFB}.rt-o{background:#E9F6EC;color:#1B5E33;border-color:#C5E6CE}.rt-w{background:#FFE9F1;color:#A3214F;border-color:#F8C6D8}
 html[data-theme=dark] .rt-f{background:#1D2A4D;color:#BBD0FF;border-color:#2F4275}html[data-theme=dark] .rt-o{background:#183322;color:#B4E5C3;border-color:#28543A}html[data-theme=dark] .rt-w{background:#44202E;color:#FFC2D6;border-color:#6A3046}
+.hx{font-style:normal;font-size:.6em;opacity:.26;margin-left:1px;vertical-align:.3em;font-weight:400}
 .pr.rc2 .n{white-space:nowrap;text-align:right}.pr.rc2 .mst:empty{display:none}
 .pr.ml .mp{display:flex;gap:6px;margin-top:5px}.pr.ml .mp a{font-size:12.5px;font-weight:700;text-decoration:none;border-radius:999px;background:var(--paper);box-shadow:var(--up-s);padding:2px 10px;color:var(--ink)}
 @media (max-width:700px){.pr.ml{grid-template-columns:minmax(0,1fr) auto}.pr.ml span:not(.n){grid-column:1/-1;grid-row:2}.seg{display:flex}}
@@ -3805,7 +3806,7 @@ function drawMb(){const box=$('#ml');if(!box)return;const t=$('#mq').value.trim(
   const hit=MEMS.map((r,i)=>i).filter(i=>(!mbParty||MEMS[i][1]===mbParty)&&t.every(w=>same(w).some(v=>mbHay[i].includes(v))));
   box.innerHTML=hit.length?'<p class="lcnt">'+hit.length+'명</p><div class="mgrid">'+hit.slice(0,mbLim).map(i=>{const r=MEMS[i];return '<button type="button" class="mcard'+(i===mbSel?' on':'')+'" data-i="'+i+'"><b>'+esc(r[0])+'</b><span>'+pdot(r[1])+esc(r[1])+' · '+r[6]+'선</span><span>'+esc(r[2])+'</span><em>'+esc(r[3])+'호'+chBon(r[0])+'</em></button>'}).join('')+'</div>'+(hit.length>mbLim?'<button class="more" type="button">'+(hit.length-mbLim)+'명 더 보기</button>':''):'<p class="pnone">맞는 의원이 없습니다. 이름이나 지역을 줄여서 찾아 보세요.</p>'}
 /* 의원실에서 따로 알려 준 이름: 열린국회정보 명단의 지정한 이름 뒤에 끼워 넣는다 */
-const STAFF_ADD={'4A067125':{key:'SECRETARY2',after:'유정희',name:'원이ෆ'}};
+const STAFF_ADD={'4A067125':{key:'SECRETARY2',after:'유정희',name:'김정원',mark:'ෆ'}};
 const mbLive={};
 function mbDl(r,L){const ch=mbChair(r,L),tel=(L&&L.TEL_NO)||r[4],t1=tel.split(/[,\/(]/)[0].replace(/~.*$/,'').replace(/\D/g,'');
   const cm=L&&L.CMITS?L.CMITS.split(',').map(x=>x.trim()).filter(Boolean):(r[7]||[]).map(c=>CMN[c]||c);
@@ -3814,10 +3815,12 @@ function mbDl(r,L){const ch=mbChair(r,L),tel=(L&&L.TEL_NO)||r[4],t1=tel.split(/[
   const em=(L&&L.E_MAIL?L.E_MAIL.trim():'')||r[5];
   const st=k=>{let v=(L&&L[k]||'').trim();const a=STAFF_ADD[r[8]];if(a&&a.key===k&&L&&v){const p=v?v.split(',').map(x=>x.trim()):[];const i=p.indexOf(a.after);p.splice(i<0?p.length:i+1,0,a.name);v=p.join(', ')}return v};
   const row=(k,v)=>v?'<dt>'+k+'</dt><dd>'+v+'</dd>':'';
+  /* 덧붙인 이름 뒤의 작은 표시는 보일 듯 말 듯 흐리게 */
+  const stH=k=>{let h=esc(st(k));const a=STAFF_ADD[r[8]];if(a&&a.key===k&&a.mark)h=h.replace(esc(a.name),esc(a.name)+'<i class="hx" aria-hidden="true">'+a.mark+'</i>');return h};
   return '<dl class="stf">'+row('정당',esc((L&&L.POLY_NM)||r[1]))+row('선거구',esc((L&&L.ORIG_NM)||r[2]))+row('소속위원회',cm.length?cm.map(esc).join('<br>'):'소속 위원회 없음')+row('당선횟수',esc(sun))+
     row('사무실 전화','<a href="tel:'+t1+'">'+esc(tel)+'</a>')+row('내선',mbExt(r)?'<a href="tel:026788'+mbExt(r)+'">'+mbExt(r)+'</a><small>~'+extLines(mbExt(r))[3]+' · 국회 안에서는 네 자리만</small>':'')+row('팩스',mbFax(r)?'02-6788-'+mbFax(r):'')+row('사무실 호실',esc((L&&L.ASSEM_ADDR)||'의원회관 '+r[3]+'호')+(ch?'<br>본청 '+ch[1]+'호 <small>'+esc(chTitle(ch[0]))+'실</small>':''))+(ch?row('위원장실','본청 '+ch[1]+'호 · <a href="tel:026788'+ch[2]+'">02-6788-'+ch[2]+'</a><br><small>'+esc(chTitle(ch[0]))+'실</small>'):'')+row('홈페이지',hp?'<a href="'+esc(hp)+'" target="_blank" rel="noopener">'+esc(hp)+'</a>':'')+
     row('이메일',em.split(/[\s,]+/).filter(x=>x.includes('@')).map(x=>'<a href="mailto:'+esc(x)+'">'+esc(x)+'</a>').join('<br>')+(L&&r[5]&&!em.includes(r[5])?'<br><small>공용메일 '+esc(r[5])+'</small>':''))+
-    row('보좌관',esc(st('STAFF')))+row('선임비서관',esc(st('SECRETARY')))+row('비서관',esc(st('SECRETARY2')))+'</dl>'}
+    row('보좌관',stH('STAFF'))+row('선임비서관',stH('SECRETARY'))+row('비서관',stH('SECRETARY2'))+'</dl>'}
 function mbBody(i,L,state){const r=MEMS[i],ch=mbChair(r,L),note={load:'열린국회정보에서 최신 정보를 불러오는 중입니다.',ok:'열린국회정보에서 방금 불러온 내용입니다'+(L&&L._t?' ('+L._t+')':'')+'. 창을 열 때마다 새로 받습니다.',fail:'실시간 정보를 불러오지 못해 저장해 둔 내용(2026-12-30 기준)을 보여 줍니다. 보좌진 명단은 아래 단추로 확인하세요.'}[state];
   return '<button type="button" class="x" aria-label="닫기">×</button><h2>'+esc(r[0])+'</h2><p class="who">'+pdot((L&&L.POLY_NM)||r[1])+esc((L&&L.POLY_NM)||r[1])+' · '+esc(L&&L.REELE_GBN_NM?L.REELE_GBN_NM:r[6]+'선')+(ch?' · <b class="cht">'+esc(chTitle(ch[0]))+'</b>':'')+'</p>'+
     '<p class="room"><span>'+(ch?'<small>의원실</small>':'')+'<b>의원회관 '+esc(r[3])+'호</b></span><a href="#navi-hoe">국회 네비에서 위치 보기</a></p>'+(ch?'<p class="room"><span><small>'+esc(chTitle(ch[0]))+'실</small><b>본청 '+ch[1]+'호</b></span><a href="#navi-bon">국회 네비에서 위치 보기</a></p>':'')+mbDl(r,L)+
