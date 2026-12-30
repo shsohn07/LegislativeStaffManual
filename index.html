@@ -2971,7 +2971,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <p class="lead" id="plead">내선 4자리는 국회 안에서는 그대로, 밖에서는 <b class="num">02-6788-</b>을 앞에 붙여 겁니다. 길라잡이(2024. 6. 14. 기준)와 국회사무처 전화번호 일람표(2024. 6. 12. 현재)를 옮긴 것이라 위원회 이름과 호실, 담당이 바뀐 곳이 있을 수 있습니다. 일반전화 784-는 밖에서 02-784-로 겁니다.</p>
   <i id="phone-mem" class="anc"></i>
   <div class="seg" id="ptab" role="tablist"><button type="button" class="on" data-t="dept">부서·위원회</button><button type="button" data-t="mem">국회의원</button></div>
-  <p class="note" id="pmlead" hidden>제22대 국회의원 299명의 의원실 전화와 호실, 메일입니다. 전화와 메일은 열린국회정보에 공개된 내용(2026. 12. 30. 확인)이고, 메일은 의원실 공용메일 정리 자료(2025. 2.)에 있는 주소를 먼저 썼습니다. 의원 이름, 정당, 지역, 호실, 번호로 찾을 수 있습니다.</p>
+  <p class="note" id="pmlead" hidden>제22대 국회의원 299명의 의원실 전화와 호실, 메일입니다. 전화와 메일은 열린국회정보에 공개된 내용(2026. 12. 30. 확인)이고, 메일은 의원실 공용메일 정리 자료(2025. 2.)에 있는 주소를 먼저 썼습니다. 의원 이름, 정당, 지역, 호실, 번호로 찾을 수 있습니다. 이름을 누르면 소속 위원회, 당선 횟수, 보좌진 같은 의원 정보가 그 자리에 펼쳐집니다.</p>
   <div class="pfind" id="pfind"><input id="pq" type="search" placeholder="부서, 업무, 호실, 번호로 찾기  예: 주차, 의안과, 633" aria-label="전화번호 찾기"></div>
   <div id="pbook"></div>
   <div id="pmem" hidden></div>
@@ -3525,18 +3525,24 @@ html[data-theme=dark] .nvm a.on{background:#EFEDE8;color:#141414}
 .pd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 #mc button small{font-weight:600;opacity:.65;margin-left:2px}
 #mp{position:sticky;top:18px;border-radius:26px;background:var(--paper);box-shadow:var(--up);padding:22px 22px 20px;border:1px solid var(--glass-b)}
-#mp .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border:0;border-radius:50%;background:var(--soft);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
-#mp h2{font:800 28px/1.2 var(--subf);margin:0 44px 6px 0}#mp .who{margin:0;font-size:14px;line-height:1.7;color:var(--sub)}
-#mp .room{margin:14px 0 4px;padding:12px 14px;border-radius:16px;background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
-#mp .room b{font:800 17px/1.2 var(--subf);background:var(--hlm);padding:0 2px}#mp .room+.room{margin-top:8px}#mp .room small{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:4px}#mp .who .cht{color:var(--ink);font-weight:800}#mp .room a{font-size:13px;font-weight:700}
-#mp dl{display:grid;grid-template-columns:64px 1fr;gap:10px 12px;margin:16px 0;font-size:14.5px;line-height:1.55}
-#mp dt{color:var(--sub);font-size:13px;padding-top:1px}#mp dd{margin:0;overflow-wrap:anywhere}#mp dd ul{margin:0;padding:0;list-style:none}#mp dd a{font-weight:700}
-#mp h3{font:800 15px/1.3 var(--subf);margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}#mp .fn .lv{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#9aa3b5}#mp .fn .lv.ok{background:#22b573}#mp .fn .lv.fail{background:#e0a23a}#mp dd small{color:var(--sub);font-weight:500}
-#mp dl.stf{display:grid;grid-template-columns:82px 1fr;gap:0 12px;margin:10px 0 14px;padding:4px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);color:var(--ink);text-align:left}
-#mp dl.stf dt,#mp dl.stf dd{padding:9px 0;border-top:1px solid var(--line);background:none;border-radius:0}#mp dl.stf dt:first-of-type,#mp dl.stf dt:first-of-type+dd{border-top:0}
-#mp dl.stf dt{color:var(--sub);font-size:13px;font-weight:700}#mp dl.stf dd{font-weight:700;font-size:14.5px;line-height:1.55}
-html[data-theme=dark] #mp dl.stf{background:rgba(255,255,255,.06)}
-#mp .btn{display:inline-flex;margin-top:2px}#mp .fn{margin:14px 0 0;font-size:12.5px;line-height:1.6;color:var(--sub)}
+:is(#mp,.pmp) .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border:0;border-radius:50%;background:var(--soft);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+:is(#mp,.pmp) h2{font:800 28px/1.2 var(--subf);margin:0 44px 6px 0}:is(#mp,.pmp) .who{margin:0;font-size:14px;line-height:1.7;color:var(--sub)}
+:is(#mp,.pmp) .room{margin:14px 0 4px;padding:12px 14px;border-radius:16px;background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+:is(#mp,.pmp) .room b{font:800 17px/1.2 var(--subf);background:var(--hlm);padding:0 2px}:is(#mp,.pmp) .room+.room{margin-top:8px}:is(#mp,.pmp) .room small{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:4px}:is(#mp,.pmp) .who .cht{color:var(--ink);font-weight:800}:is(#mp,.pmp) .room a{font-size:13px;font-weight:700}
+:is(#mp,.pmp) dl{display:grid;grid-template-columns:64px 1fr;gap:10px 12px;margin:16px 0;font-size:14.5px;line-height:1.55}
+:is(#mp,.pmp) dt{color:var(--sub);font-size:13px;padding-top:1px}:is(#mp,.pmp) dd{margin:0;overflow-wrap:anywhere}:is(#mp,.pmp) dd ul{margin:0;padding:0;list-style:none}:is(#mp,.pmp) dd a{font-weight:700}
+:is(#mp,.pmp) h3{font:800 15px/1.3 var(--subf);margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}:is(#mp,.pmp) .fn .lv{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#9aa3b5}:is(#mp,.pmp) .fn .lv.ok{background:#22b573}:is(#mp,.pmp) .fn .lv.fail{background:#e0a23a}:is(#mp,.pmp) dd small{color:var(--sub);font-weight:500}
+:is(#mp,.pmp) dl.stf{display:grid;grid-template-columns:82px 1fr;gap:0 12px;margin:10px 0 14px;padding:4px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);color:var(--ink);text-align:left}
+:is(#mp,.pmp) dl.stf dt,:is(#mp,.pmp) dl.stf dd{padding:9px 0;border-top:1px solid var(--line);background:none;border-radius:0}:is(#mp,.pmp) dl.stf dt:first-of-type,:is(#mp,.pmp) dl.stf dt:first-of-type+dd{border-top:0}
+:is(#mp,.pmp) dl.stf dt{color:var(--sub);font-size:13px;font-weight:700}:is(#mp,.pmp) dl.stf dd{font-weight:700;font-size:14.5px;line-height:1.55}
+html[data-theme=dark] :is(#mp,.pmp) dl.stf{background:rgba(255,255,255,.06)}
+:is(#mp,.pmp) .btn{display:inline-flex;margin-top:2px}:is(#mp,.pmp) .fn{margin:14px 0 0;font-size:12.5px;line-height:1.6;color:var(--sub)}
+.pmp{position:relative;max-width:640px;border-radius:22px;background:var(--paper);box-shadow:var(--up-s);padding:20px 20px 18px;border:1px solid var(--glass-b);margin:4px 0 16px}
+.pnm{all:unset;box-sizing:border-box;cursor:pointer;padding:3px 0;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:5px}
+.pnm::after{content:'';display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);transition:transform .15s}
+.pnm[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-1px}.pnm:hover{text-decoration-color:var(--dark)}.pnm:focus-visible{outline:2px solid var(--dark);outline-offset:3px;border-radius:6px}
+.pr.mm.on{border-bottom-color:transparent}
+@media (prefers-reduced-motion:reduce){.pnm::after{transition:none}}
 @media (max-width:1023px){.mwrap{grid-template-columns:minmax(0,1fr)}#mp{position:relative;top:0;order:-1;scroll-margin-top:80px}.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #bus .pfind,#tv .pfind,#eng .pfind{position:static}#phone [hidden]{display:none!important}
 .sec .sub{padding-top:6px;scroll-margin-top:16px}.sub>h3.sh{font-size:19px;margin:26px 0 12px;padding-bottom:9px;border-bottom:1px solid var(--line)}.sub>h3.sh::before{display:none}.h3e{font:500 13px/1.5 var(--body);color:var(--ink);padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--hl2) 40%,transparent)}
@@ -3720,11 +3726,11 @@ function drawPhone(q){
 /* ── 전화번호부 · 국회의원 탭: [이름, 정당, 지역, 호실, 전화, 메일] ── */
 let MEMS=[];try{MEMS=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(window.MEM||''),c=>c.charCodeAt(0))))}catch(e){}
 const memHay=MEMS.map(r=>(r.slice(0,5).join(' ')+' '+r[3]+'호 의원실 국회의원').toLowerCase());
-let pTab='dept',memLim=60;
+let pTab='dept',memLim=60,pSel=-1,pState='load';
 function drawMem(q){
   q=(q||'').trim().toLowerCase().replace(/\s+/g,' ');const t=q?q.split(' '):[];
   const hit=MEMS.filter((r,i)=>t.every(x=>same(x).some(v=>memHay[i].includes(v))));
-  $('#pmem').innerHTML=hit.length?'<p class="lcnt">'+hit.length+'명</p><div class="pr mm h"><span>의원</span><span>정당 · 지역</span><span>호실</span><span>전화</span><span>메일</span></div>'+hit.slice(0,memLim).map(r=>'<div class="pr mm"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+' · '+esc(r[2])+'</span><span class="rm">의원회관 '+esc(r[3])+'호'+chBon(r[0])+'</span><span class="n"><a href="tel:'+r[4].replace(/~.*$/,'').replace(/\D/g,'')+'">'+esc(r[4])+'</a></span><span class="n e"><a href="mailto:'+esc(r[5])+'">'+esc(r[5])+'</a></span></div>').join('')+(hit.length>memLim?'<button class="more" type="button">'+(hit.length-memLim)+'명 더 보기</button>':''):'<p class="pnone">"'+esc(q)+'"에 맞는 의원이 없습니다. 이름이나 지역을 줄여서 찾아 보세요.</p>'}
+  $('#pmem').innerHTML=hit.length?'<p class="lcnt">'+hit.length+'명</p><div class="pr mm h"><span>의원</span><span>정당 · 지역</span><span>호실</span><span>전화</span><span>메일</span></div>'+hit.slice(0,memLim).map(r=>{const i=MEMS.indexOf(r),on=i===pSel;return '<div class="pr mm'+(on?' on':'')+'"><b><button type="button" class="pnm" data-i="'+i+'" aria-expanded="'+on+'" title="의원 정보 보기">'+esc(r[0])+'</button></b><span>'+esc(r[1])+' · '+esc(r[2])+'</span><span class="rm">의원회관 '+esc(r[3])+'호'+chBon(r[0])+'</span><span class="n"><a href="tel:'+r[4].replace(/~.*$/,'').replace(/\D/g,'')+'">'+esc(r[4])+'</a></span><span class="n e"><a href="mailto:'+esc(r[5])+'">'+esc(r[5])+'</a></span></div>'+(on?'<div class="pmp" role="region" aria-label="'+esc(r[0])+' 의원 정보">'+mbBody(i,pState==='load'?null:mbLive[r[8]]||null,pState)+'</div>':'')}).join('')+(hit.length>memLim?'<button class="more" type="button">'+(hit.length-memLim)+'명 더 보기</button>':''):'<p class="pnone">"'+esc(q)+'"에 맞는 의원이 없습니다. 이름이나 지역을 줄여서 찾아 보세요.</p>'}
 function setPTab(t,q){pTab=t;$$('#ptab button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));const m=t==='mem';
   $('#pbook').hidden=m;$('#pmem').hidden=!m;$('#pmlead').hidden=!m;const i=$('#pq');if(q!=null)i.value=q;
   i.placeholder=m?'의원 이름, 정당, 지역, 호실로 찾기  예: 하남, 701, 조국혁신당':'부서, 업무, 호실, 번호로 찾기  예: 주차, 의안과, 633';memLim=60;
@@ -3773,11 +3779,14 @@ function mbBody(i,L,state){const r=MEMS[i],ch=mbChair(r,L),note={load:'열린국
     '<p class="fn"><span class="lv '+state+'"></span>'+note+'</p><p class="fn">출처: 열린국회정보 · 현직 / 현재 정당 기준. 대표발의 법률안 처리 결과의 대안반영폐기·수정안반영폐기는 법안 내용이 위원회 대안이나 수정안에 반영된 것으로, 부결이 아닙니다.</p>'}
 function showMb(i){mbSel=i;const p=$('#mp'),r=MEMS[i];if(!r){p.hidden=true;drawMb();return}
   p.innerHTML=mbBody(i,null,'load');p.hidden=false;drawMb();if(innerWidth<1024)p.scrollIntoView({block:'start',behavior:'smooth'});
-  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),7000);
+  mbLoad(i,(L,st)=>{if(mbSel===i)p.innerHTML=mbBody(i,L,st)})}
+function mbLoad(i,done){const r=MEMS[i],ac=new AbortController(),tm=setTimeout(()=>ac.abort(),7000);
   fetch('https://open.assembly.go.kr/portal/openapi/nwvrqwxyaytdsfvhu?Type=json&pIndex=1&pSize=5&MONA_CD='+encodeURIComponent(r[8]),{signal:ac.signal,cache:'no-store'}).then(x=>x.json()).then(o=>{
     const k=o&&o.nwvrqwxyaytdsfvhu,L=k&&k[1]&&k[1].row&&k[1].row.find(q=>q.MONA_CD===r[8]);if(!L)throw 0;
-    const d=new Date();L._t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');mbLive[r[8]]=L;if(mbSel===i)p.innerHTML=mbBody(i,L,'ok')
-  }).catch(()=>{if(mbSel===i)p.innerHTML=mbBody(i,mbLive[r[8]]||null,mbLive[r[8]]?'ok':'fail')}).finally(()=>clearTimeout(tm))}
+    const d=new Date();L._t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');mbLive[r[8]]=L;done(L,'ok')
+  }).catch(()=>done(mbLive[r[8]]||null,mbLive[r[8]]?'ok':'fail')).finally(()=>clearTimeout(tm))}
+function showPm(i){pSel=i===pSel?-1:i;pState='load';drawMem($('#pq').value);if(pSel<0)return;
+  mbLoad(i,(L,st)=>{if(pSel!==i)return;pState=st;const el=$('#pmem .pmp');if(el)el.innerHTML=mbBody(i,L,st)})}
 function openMb(name,room){const i=MEMS.findIndex(r=>r[0]===name&&(!room||r[3]===String(room)));const j=i<0?MEMS.findIndex(r=>r[0]===name):i;if($('#mq')){$('#mq').value=name||'';mbParty='';$$('#mc button').forEach((b,k)=>b.classList.toggle('on',!k));mbLim=60}showMb(j)}
 if($('#ml')){const ps=[...new Set(MEMS.map(r=>r[1]))].sort((a,b)=>MEMS.filter(r=>r[1]===b).length-MEMS.filter(r=>r[1]===a).length);
   $('#mc').innerHTML=['전체',...ps].map((c,i)=>'<button type="button"'+(i?'':' class="on"')+' data-c="'+esc(i?c:'')+'">'+(i?pdot(c):'')+esc(c)+(i?' <small>'+MEMS.filter(r=>r[1]===c).length+'</small>':'')+'</button>').join('');
@@ -3788,7 +3797,7 @@ if($('#ml')){const ps=[...new Set(MEMS.map(r=>r[1]))].sort((a,b)=>MEMS.filter(r=
   drawMb()}
 $('#pq').addEventListener('input',e=>{memLim=60;if(pTab==='mem')drawMem(e.target.value);else drawPhone(e.target.value)});
 $('#ptab').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPTab(b.dataset.t)});
-$('#pmem').addEventListener('click',e=>{if(e.target.closest('.more')){memLim+=120;drawMem($('#pq').value)}});
+$('#pmem').addEventListener('click',e=>{if(e.target.closest('.more')){memLim+=120;drawMem($('#pq').value);return}const b=e.target.closest('.pnm');if(b){showPm(+b.dataset.i);const n=$('#pmem .pnm[data-i="'+b.dataset.i+'"]');if(n)n.focus({preventScroll:true});return}if(e.target.closest('.pmp .x'))showPm(pSel)});
 {const pm=()=>{if(location.hash==='#phone-mem')setPTab('mem')};addEventListener('hashchange',pm);pm()}
 
 /* ── 그림: 길라잡이 원문의 화면을 해당 단계 안에, 맞는 단계가 없으면 절차 뒤나 항목 끝에 ── */
