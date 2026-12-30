@@ -3020,6 +3020,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <button class="x" type="button" aria-label="닫기"></button>
   <div class="alltop"><b>전체</b><span><button type="button" data-find aria-label="찾기"><svg aria-hidden="true"><use href="#mag"/></svg></button><button type="button" class="thm" data-thm aria-label="어두운 화면 켜기·끄기"><svg viewBox="0 0 24 24" class="i-moon" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg viewBox="0 0 24 24" class="i-sun" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg></button></span></div>
   <div class="allsec" id="allRecent" hidden><p>최근 본 화면</p><div class="alllist"></div></div>
+  <div class="allsec" id="allGo"><p>자주 찾는 일</p><div class="alllist"><a href="#device-fax">팩스·스캔</a><a href="#work-video">영상 내려받기</a><a href="#account-gpki">인증서</a><a href="#etc-id">모바일 직원증</a><a href="#basic-3">급여</a></div></div>
   <hr class="allbar">
   <div class="allsec"><p>모든 메뉴</p><nav class="nav" id="navM"></nav></div>
   <small class="allcr">© 손서현 비서관</small>
@@ -4028,13 +4029,13 @@ html[data-theme=dark] #naviBack{background:#EFEDE8;color:#141414}
 :root body.js #navi.on{z-index:16;inset:0 0 calc(var(--tabh) + env(safe-area-inset-bottom,0px)) 0}
 :root .b2,:root[data-theme=dark] .b2{background:#90C2FF}
 :root .fc,:root .chap a,:root .week a,:root .btn,:root .mtab a,:root .mtab button{transition:background-color .12s,transform .12s}
-:root #allRecent[hidden]+.allbar{display:none}
-:root #allRecent .alllist{display:flex;gap:8px;overflow-x:auto;margin:6px -20px 0;padding:0 20px 4px;scrollbar-width:none}
-:root #allRecent .alllist::-webkit-scrollbar{display:none}
-:root #allRecent .alllist a{flex:none;min-height:0;gap:0;padding:10px 15px;border-radius:999px;background:var(--fill);font:600 13.5px/1.2 var(--body);color:var(--t3);white-space:nowrap}
-:root #allRecent .alllist a:active{background:var(--fill2)}
-:root #allRecent .alllist a svg,:root #allRecent .alllist a::after{display:none}
-:root #allRecent{padding-bottom:10px}
+:root #allRecent .alllist,:root #allGo .alllist{display:flex;gap:8px;overflow-x:auto;margin:6px -20px 0;padding:0 20px 4px;scrollbar-width:none}
+:root #allRecent .alllist::-webkit-scrollbar,:root #allGo .alllist::-webkit-scrollbar{display:none}
+:root #allRecent .alllist a,:root #allGo .alllist a{flex:none;min-height:0;gap:0;padding:10px 15px;border-radius:999px;background:var(--fill);font:600 13.5px/1.2 var(--body);color:var(--t3);white-space:nowrap}
+:root #allRecent .alllist a:active,:root #allGo .alllist a:active{background:var(--fill2)}
+:root #allRecent .alllist a svg,:root #allRecent .alllist a::after,:root #allGo .alllist a::after{display:none}
+:root #allRecent,:root #allGo{padding-bottom:10px}
+:root #allRecent:not([hidden])+#allGo{padding-top:0}
 }
 @media (max-width:1023px) and (prefers-reduced-motion:reduce){:root *{transition:none!important}}
 </style>
