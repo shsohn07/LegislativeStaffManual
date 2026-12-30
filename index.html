@@ -80,9 +80,11 @@ html[data-theme=dark] #sk .ksc,html[data-theme=dark] #sk .kt{background:rgba(52,
 @keyframes skbye{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#sk .kb{animation:none}}
 /* 사진·그림이 뜨기 전 자리 표시 */
-.view img:not(.ld){background:linear-gradient(100deg,#E3E7F0 30%,#F4F6FA 50%,#E3E7F0 70%) 0 0/220% 100%;animation:skmv 1.25s linear infinite;border-radius:12px}
+.view img:not(.ld){background:linear-gradient(100deg,#E3E7F0 30%,#F4F6FA 50%,#E3E7F0 70%) 0 0/220% 100%;border-radius:12px}
+/* 움직이는 표시는 지금 화면에 보이는 그림에만: 화면 밖 그림까지 계속 움직이면 긴 화면에서 휴대폰이 쉬지 못한다 */
+.view img.inv:not(.ld){animation:skmv 1.25s linear infinite}
 html[data-theme=dark] .view img:not(.ld){background-image:linear-gradient(100deg,#262626 30%,#363636 50%,#262626 70%)}
-@media (prefers-reduced-motion:reduce){.view img:not(.ld){animation:none}}
+@media (prefers-reduced-motion:reduce){.view img.inv:not(.ld){animation:none}}
 </style>
 <noscript><style>#sk{display:none}</style></noscript>
 <script>(function(){function m(e){var t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld')}document.addEventListener('load',m,true);document.addEventListener('error',m,true)})();</script>
@@ -3545,6 +3547,13 @@ html[data-theme=dark] :is(#mp,.pmp) dl.stf{background:rgba(255,255,255,.06)}
 @media (prefers-reduced-motion:reduce){.pnm::after{transition:none}}
 @media (max-width:1023px){.mwrap{grid-template-columns:minmax(0,1fr)}#mp{position:relative;top:0;order:-1;scroll-margin-top:80px}.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #bus .pfind,#tv .pfind,#eng .pfind{position:static}#phone [hidden]{display:none!important}
+/* 휴대폰·태블릿: 본문 안의 흐림 효과를 끈다. 긴 화면에서는 흐림 레이어가 수백 장 생겨 아이폰 사파리가 메모리 부족으로 페이지를 다시 불러온다 */
+@media (max-width:1023px){
+ :root{--glass:rgba(255,255,255,.9)}html[data-theme=dark]{--glass:rgba(40,40,40,.92)}
+ .view *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ .go input,.pfind input,.go select,.seg{background:rgba(255,255,255,.96)}
+ html[data-theme=dark] :is(.go input,.pfind input,.go select,.seg){background:#262626}
+}
 .sec .sub{padding-top:6px;scroll-margin-top:16px}.sub>h3.sh{font-size:19px;margin:26px 0 12px;padding-bottom:9px;border-bottom:1px solid var(--line)}.sub>h3.sh::before{display:none}.h3e{font:500 13px/1.5 var(--body);color:var(--ink);padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--hl2) 40%,transparent)}
 @media (max-width:1023px){.sec .sub{scroll-margin-top:118px}}
 .view.one .sec>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.view.one .sec{margin-top:6px}
@@ -4028,6 +4037,7 @@ route();
   const f=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
   Promise.race([f,new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(go),go)})();
 $$('.view img').forEach(i=>{if(i.complete)i.classList.add('ld')});
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{const t=e.target;if(t.classList.contains('ld')){t.classList.remove('inv');io.unobserve(t)}else t.classList.toggle('inv',e.isIntersecting)}),{rootMargin:'200px 0px'});$$('.view img:not(.ld)').forEach(i=>io.observe(i))}
 /* 표 안에서 문장 앞에 붙은 굵은 말(원칙·예외 등)에 형광 밑줄 */
 $$('.tw td>b:first-child').forEach(b=>{const t=b.parentNode.textContent.trim(),s=b.textContent.trim();if(s&&s.length<=8&&t.length>s.length)b.classList.add('hlm')});
 </script>
