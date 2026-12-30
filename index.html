@@ -2953,7 +2953,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <section class="view" id="recruit" data-title="보좌진 채용 알림">
   <p class="crumb"><a href="#home">홈</a>›<span>자료 모음</span></p>
   <div class="doc" style="display:block"><h1><span class="roman">채용</span>보좌진 채용 알림</h1></div>
-  <p class="lead">국회 누리집 「의원실채용」 게시판의 최근 공고입니다. 공고를 누르면 국회 누리집의 원문이 새 창으로 열립니다.</p>
+  <p class="lead">국회 누리집 「의원실채용」 게시판의 최근 공고입니다. 오전 7시부터 밤 10시까지 한 시간마다 스스로 새로 받아 옵니다. 공고를 누르면 국회 누리집의 원문이 새 창으로 열립니다.</p>
   <div class="go"><a class="btn" href="https://www.assembly.go.kr/portal/bbs/B0000038/list.do?menuNo=600097" target="_blank" rel="noopener">국회 누리집 게시판 열기</a></div>
   <div class="seg" id="rcm" role="tablist" aria-label="공고 고르기">
     <button type="button" role="tab" data-m="on" class="on">진행중</button>
@@ -4047,7 +4047,11 @@ if(navigator.standalone)document.documentElement.classList.add('standalone');
   el.innerHTML=rows.length?rows.map(r=>{const on=r[3]>=t,d=dd(r[3]);return '<a class="rc'+(on?'':' end')+'" href="'+V+encodeURIComponent(r[6])+'" target="_blank" rel="noopener"><span class="rs'+(on?'':' off')+'">'+(on?'진행중':'마감')+'</span><b>'+esc(r[1])+'</b><small>'+esc(r[4])+' · '+esc(r[2])+' ~ '+esc(r[3])+'</small>'+(on?'<span class="rd">'+(d===0?'오늘 마감':'D-'+d)+'</span>':'')+'</a>'}).join(''):'<p class="note">지금 진행 중인 공고가 없습니다. 「전체」를 눌러 지난 공고를 보세요.</p>'};
  try{R=JSON.parse(document.getElementById('recruitData').textContent)}catch(e){}
  draw();
- try{fetch('data/recruit.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.rows)&&(!R||String(j.asof)>=String(R.asof))){R=j;draw()}}).catch(()=>{})}catch(e){}
+ /* 새 목록 받기: 홈페이지에서는 한 시간마다 자동으로 다시 쓰이는 data/recruit.json을 읽는다. 다른 주소(클로드 페이지)에서는 홈페이지의 파일도 함께 본다.
+    처음 열 때, 다른 창에 갔다가 돌아올 때, 열어 둔 채 15분이 지날 때마다 다시 받는다 */
+ const SRC=['data/recruit.json'].concat(/(^|\.)legislativestaffmanual\.com$/.test(location.hostname)?[]:['https://www.legislativestaffmanual.com/data/recruit.json']);
+ let last=0;const pull=()=>{if(Date.now()-last<60e3)return;last=Date.now();SRC.forEach(u=>{try{fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.rows)&&(!R||String(j.asof)>String(R.asof))){R=j;draw()}}).catch(()=>{})}catch(e){}})};
+ pull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});setInterval(()=>{if(!document.hidden)pull()},15*60e3);
  document.getElementById('rcm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));draw()})}}
 /* 홈의 '자주 찾는 일': 들어올 때마다 다른 항목을 무작위로 보여 준다 */
 {const QK=[['팩스·스캔','device-fax'],['영상 내려받기','work-video'],['인증서','account-gpki'],['모바일 직원증','etc-id'],['급여','basic-3'],['가족수당 신고','basic-5'],['주차 양식','work-visit'],['본회의 안건 요지','bill-6'],['업무 매뉴얼','manual'],['국회메일','account-mail'],['보안USB','pc-2'],['문서 암호화','pc-3'],['전화기','device-tel'],['복합기','device-copy'],['연락처 찾기','place-1'],['건물 도면','pplans'],['입법 정보 요구','bill-1'],['입안 의뢰','bill-2'],['공동발의','bill-3'],['전자 발의','bill-5'],['요구서 작성','data-2'],['요구 자료 조회','data-3'],['회의실 예약','work-room'],['인사청문회 일정','hearing-1'],['질의서 쓰기','question'],['구내방송 채널','tv'],['출근 셔틀','bus-1'],['통근버스 노선','bus-4'],['법안 종류','billk-1'],['법안 참고처','lawref'],['의원실 전화·메일','phone-mem'],['의원 검색','member'],['행사 홍보','work-promo'],['의정사진','work-news'],['언론 스크랩','work-scrap'],['복지포인트','etc-welfare'],['증명서 발급','etc-cert'],['도서 대출','etc-lib'],['셔틀버스','etc-bus'],['인턴 4대보험','intern-5'],['겸직금지','basic-2'],['기타 수당','basic-4'],['보도자료 발송','press'],['여의도 식당','food'],['영문 표기','eng'],['전화번호부','phone'],['국회 네비','navi'],['국회 통합검색','asm-na'],['의안정보','asm-bill'],['회의록','asm-record'],['채용 공고','recruit'],['회의실 크기','rooms-size'],['기자회견장 신청','presshall'],['질의서 쓰기','mn1'],['보도자료 쓰기','mn3'],['후원회·경비','mn4'],['생중계','tools-find'],['파쇄기 사용','shred'],['의원회관 3D','navi-hoe'],['본청 3D','navi-bon']].filter(x=>document.getElementById(x[1]));
