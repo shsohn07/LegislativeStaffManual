@@ -3544,6 +3544,20 @@ html[data-theme=dark] :is(#mp,.pmp) dl.stf{background:rgba(255,255,255,.06)}
 .pnm::after{content:'';display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);transition:transform .15s}
 .pnm[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-1px}.pnm:hover{text-decoration-color:var(--dark)}.pnm:focus-visible{outline:2px solid var(--dark);outline-offset:3px;border-radius:6px}
 .pr.mm.on{border-bottom-color:transparent}
+/* 넓은 화면: 전화번호부 안의 의원 정보는 줄 너비를 다 쓰고, 왼쪽에 이름·호실, 오른쪽에 항목 표를 둔다 */
+@media (min-width:1024px){
+ #pmem .pmp{max-width:none;display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;grid-auto-flow:row dense;column-gap:28px;padding:24px 66px 20px 26px}
+ #pmem .pmp>h2,#pmem .pmp>.who,#pmem .pmp>.room,#pmem .pmp>.btn{grid-column:1}
+ #pmem .pmp>h2{margin-right:0}#pmem .pmp>.btn{justify-self:start;margin-top:14px}
+ #pmem .pmp>dl.stf{grid-column:2;grid-row:1/7;align-self:start;margin:0}
+ #pmem .pmp>.fn{grid-column:1/-1}#pmem .pmp dd a[href^="tel:"]{white-space:nowrap}
+}
+@media (min-width:1400px){
+ #pmem .pmp{grid-template-columns:minmax(240px,290px) minmax(0,1fr)}
+ @media (min-width:1700px){#pmem .pmp{grid-template-columns:minmax(250px,340px) minmax(0,1fr)}}
+ #pmem .pmp>dl.stf{grid-template-columns:72px minmax(0,1fr) 72px minmax(0,1fr);column-gap:14px}
+ #pmem .pmp>dl.stf dt:nth-of-type(2),#pmem .pmp>dl.stf dt:nth-of-type(2)+dd{border-top:0}
+}
 @media (prefers-reduced-motion:reduce){.pnm::after{transition:none}}
 @media (max-width:1023px){.mwrap{grid-template-columns:minmax(0,1fr)}#mp{position:relative;top:0;order:-1;scroll-margin-top:80px}.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #bus .pfind,#tv .pfind,#eng .pfind{position:static}#phone [hidden]{display:none!important}
