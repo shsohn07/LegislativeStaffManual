@@ -77,6 +77,20 @@ html[data-theme=dark] #sk .ksc,html[data-theme=dark] #sk .kt{background:rgba(52,
  html[data-theme=dark] #sk .ktb,html[data-theme=dark] #sk .ksc,html[data-theme=dark] #sk .kt{background:#202027}
 }
 @media (min-width:1024px){#sk .ktb+b{display:none}}
+/* 모바일: 실제 화면을 재서 만든 뼈대(tools/skel.py). 카드는 흰 면, 글줄·아이콘은 회색 블록, 그 위로 빛이 한 번씩 지나간다 */
+#sk .kms{display:none}
+@media (max-width:1023px){
+ #sk .kin,#sk .ktb,#sk .ktb+b{display:none}
+ #sk .kms{display:block;position:absolute;inset:0;overflow:hidden;max-width:720px;margin:0 auto;opacity:0;animation:skin .2s ease .22s forwards}
+ #sk .kms i{position:absolute;display:block;background:#E5E8EB}
+ #sk .kms i.c{background:#fff}
+ #sk .kms .kmd,#sk.kdoc .kms .kmh{display:none}#sk.kdoc .kms .kmd{display:block}
+ #sk .kms::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 32%,rgba(255,255,255,.62) 50%,transparent 68%);transform:translateX(-100%);animation:kmsw 1.35s cubic-bezier(.4,0,.2,1) infinite}
+ html[data-theme=dark] #sk .kms i{background:#2C2C35}html[data-theme=dark] #sk .kms i.c{background:#202027}
+ html[data-theme=dark] #sk .kms::after{background:linear-gradient(100deg,transparent 32%,rgba(255,255,255,.07) 50%,transparent 68%)}
+}
+@keyframes kmsw{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){#sk .kms::after{animation:none;display:none}}
 @keyframes skmv{from{background-position:120% 0}to{background-position:-100% 0}}
 @keyframes skin{to{opacity:1}}
 @keyframes skbye{to{opacity:0;visibility:hidden}}
@@ -97,7 +111,7 @@ html[data-theme=dark] .view img:not(.ld){background-image:linear-gradient(100deg
 <div><div class="ktp"><u class="kb"></u><i class="kb"></i><i class="kb"></i></div>
 <div class="kmn"><div class="khm"><u class="kb kbn"></u><div class="ksc"><u class="kb kpill"></u><div class="kch"><u class="kb"></u><u class="kb"></u><u class="kb"></u><u class="kb"></u><u class="kb"></u></div></div><div class="kgd"><u class="kb krt"></u><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div><div class="kt"><i class="kb"></i><span><u class="kb"></u><u class="kb"></u></span></div></div></div>
 <div class="kdc"><u class="kb kcr"></u><u class="kb kh1"></u><u class="kb" style="width:92%;margin-top:26px"></u><u class="kb" style="width:78%"></u><u class="kb kh2"></u><u class="kb" style="width:88%"></u><u class="kb" style="width:95%"></u><u class="kb" style="width:60%"></u><u class="kb kim"></u><u class="kb kh2"></u><u class="kb" style="width:90%"></u><u class="kb" style="width:72%"></u></div></div></div>
-</div><div class="ktb"></div><b class="kb"></b></div>
+</div><div class="ktb"></div><b class="kb"></b><!--KMS--><div class="kms"><div class="kmh"><i style="left:13.8%;width:27.2%;height:14px;border-radius:6px;top:21px"></i><i style="left:5.1%;width:6.7%;height:20px;border-radius:9px;top:18px"></i><i style="left:78.6%;width:5.9%;height:23px;border-radius:8px;top:16px"></i><i style="left:89.9%;width:5.9%;height:23px;border-radius:8px;top:16px"></i><i class="c" style="left:4.1%;width:91.8%;height:54px;border-radius:18px;top:188px"></i><i class="c" style="left:4.1%;width:13.2%;height:34px;border-radius:17px;top:262px"></i><i class="c" style="left:19.1%;width:19.1%;height:34px;border-radius:17px;top:262px"></i><i class="c" style="left:40%;width:13.2%;height:34px;border-radius:17px;top:262px"></i><i class="c" style="left:55%;width:16.2%;height:34px;border-radius:17px;top:262px"></i><i class="c" style="left:72.9%;width:16.2%;height:34px;border-radius:17px;top:262px"></i><i class="c" style="left:90.9%;width:9.1%;height:34px;border-radius:17px;top:262px"></i><i class="c" style="left:4.1%;width:44.6%;height:132px;border-radius:24px;top:801px"></i><i class="c" style="left:51.3%;width:44.6%;height:132px;border-radius:24px;top:801px"></i><i class="c" style="left:4.1%;width:91.8%;height:434px;border-radius:24px;top:311px"></i><i style="left:5.6%;width:63%;height:17px;border-radius:6px;top:82px"></i><i style="left:5.6%;width:66.6%;height:17px;border-radius:6px;top:115px"></i><i style="left:5.6%;width:79.5%;height:11px;border-radius:6px;top:154px"></i><i style="left:16.7%;width:57%;height:11px;border-radius:6px;top:209px"></i><i style="left:7.7%;width:6%;height:10px;border-radius:5px;top:274px"></i><i style="left:22.7%;width:12%;height:10px;border-radius:5px;top:274px"></i><i style="left:43.6%;width:6%;height:10px;border-radius:5px;top:274px"></i><i style="left:58.6%;width:9%;height:10px;border-radius:5px;top:274px"></i><i style="left:76.5%;width:9%;height:10px;border-radius:5px;top:274px"></i><i style="left:94.5%;width:5.5%;height:10px;border-radius:5px;top:274px"></i><i style="left:9.2%;width:24.9%;height:14px;border-radius:6px;top:340px"></i><i style="left:9.2%;width:51.9%;height:10px;border-radius:5px;top:369px"></i><i style="left:20.5%;width:34.2%;height:12px;border-radius:6px;top:410px"></i><i style="left:12.2%;width:1.7%;height:10px;border-radius:5px;top:421px"></i><i style="left:20.5%;width:51%;height:10px;border-radius:5px;top:434px"></i><i style="left:20.5%;width:26.7%;height:12px;border-radius:6px;top:478px"></i><i style="left:12%;width:2.2%;height:10px;border-radius:5px;top:490px"></i><i style="left:20.5%;width:32.3%;height:10px;border-radius:5px;top:503px"></i><i style="left:20.5%;width:54.9%;height:12px;border-radius:6px;top:547px"></i><i style="left:11.9%;width:2.3%;height:10px;border-radius:5px;top:558px"></i><i style="left:20.5%;width:43.1%;height:10px;border-radius:5px;top:571px"></i><i style="left:20.5%;width:31.3%;height:12px;border-radius:6px;top:615px"></i><i style="left:11.9%;width:2.4%;height:10px;border-radius:5px;top:627px"></i><i style="left:20.5%;width:47%;height:10px;border-radius:5px;top:640px"></i><i style="left:20.5%;width:19.4%;height:12px;border-radius:6px;top:684px"></i><i style="left:11.9%;width:2.3%;height:10px;border-radius:5px;top:695px"></i><i style="left:20.5%;width:54.1%;height:10px;border-radius:5px;top:708px"></i><i style="left:5.6%;width:40.3%;height:10px;border-radius:5px;top:775px"></i><i style="left:8.7%;width:33.9%;height:12px;border-radius:6px;top:826px"></i><i style="left:55.9%;width:18.8%;height:12px;border-radius:6px;top:826px"></i><i style="left:8.7%;width:5.4%;height:21px;border-radius:7px;top:205px"></i><i class="c" style="left:3.1%;width:93.8%;height:62px;border-radius:28px;bottom:10px"></i><i style="left:12.9%;width:2.4%;height:8px;border-radius:4px;bottom:23px"></i><i style="left:27.3%;width:9.5%;height:8px;border-radius:4px;bottom:23px"></i><i style="left:47.6%;width:4.8%;height:8px;border-radius:4px;bottom:23px"></i><i style="left:65.6%;width:4.8%;height:8px;border-radius:4px;bottom:23px"></i><i style="left:83.5%;width:4.8%;height:8px;border-radius:4px;bottom:23px"></i><i style="left:10.9%;width:6.4%;height:25px;border-radius:8px;bottom:37px"></i><i style="left:28.8%;width:6.4%;height:25px;border-radius:8px;bottom:37px"></i><i style="left:46.8%;width:6.4%;height:25px;border-radius:8px;bottom:37px"></i><i style="left:64.7%;width:6.4%;height:25px;border-radius:8px;bottom:37px"></i><i style="left:82.7%;width:6.4%;height:25px;border-radius:8px;bottom:37px"></i></div><div class="kmd"><i style="left:12.8%;width:30.4%;height:12px;border-radius:6px;top:22px"></i><i style="left:3.8%;width:6.7%;height:26px;border-radius:9px;top:15px"></i><i style="left:78.6%;width:5.9%;height:23px;border-radius:8px;top:16px"></i><i style="left:89.9%;width:5.9%;height:23px;border-radius:8px;top:16px"></i><i class="c" style="left:4.1%;width:19%;height:34px;border-radius:17px;top:68px"></i><i class="c" style="left:24.9%;width:35.3%;height:34px;border-radius:17px;top:68px"></i><i class="c" style="left:62%;width:13.1%;height:34px;border-radius:17px;top:68px"></i><i class="c" style="left:76.9%;width:19.8%;height:34px;border-radius:17px;top:68px"></i><i class="c" style="left:98.4%;width:1.6%;height:34px;border-radius:17px;top:68px"></i><i class="c" style="left:2.6%;width:94.9%;height:759px;border-radius:24px;top:309px"></i><i style="left:7.7%;width:11.8%;height:10px;border-radius:5px;top:80px"></i><i style="left:28.5%;width:28.1%;height:10px;border-radius:5px;top:80px"></i><i style="left:65.6%;width:5.9%;height:10px;border-radius:5px;top:80px"></i><i style="left:80.4%;width:12.6%;height:10px;border-radius:5px;top:80px"></i><i style="left:7.4%;width:1.5%;height:9px;border-radius:4px;top:128px"></i><i style="left:5.1%;width:64.1%;height:17px;border-radius:6px;top:163px"></i><i style="left:5.1%;width:76.9%;height:11px;border-radius:6px;top:204px"></i><i style="left:5.1%;width:84.8%;height:11px;border-radius:6px;top:229px"></i><i style="left:5.1%;width:86.6%;height:11px;border-radius:6px;top:254px"></i><i style="left:5.1%;width:68%;height:11px;border-radius:6px;top:278px"></i><i style="left:7.2%;width:17.3%;height:14px;border-radius:6px;top:340px"></i><i style="left:11.8%;width:70.7%;height:12px;border-radius:6px;top:380px"></i><i style="left:11.8%;width:79.5%;height:12px;border-radius:6px;top:406px"></i><i style="left:11.8%;width:72.5%;height:12px;border-radius:6px;top:432px"></i><i style="left:11.8%;width:73.5%;height:12px;border-radius:6px;top:467px"></i><i style="left:11.8%;width:38%;height:12px;border-radius:6px;top:493px"></i><i style="left:8.2%;width:12%;height:9px;border-radius:4px;top:536px"></i><i style="left:30.4%;width:12%;height:9px;border-radius:4px;top:536px"></i><i style="left:78%;width:5.6%;height:9px;border-radius:4px;top:536px"></i><i style="left:8.2%;width:16.6%;height:10px;border-radius:5px;top:581px"></i><i style="left:30.9%;width:34.8%;height:10px;border-radius:5px;top:581px"></i><i style="left:78%;width:12.7%;height:10px;border-radius:5px;top:581px"></i><i style="left:8.2%;width:14.3%;height:10px;border-radius:5px;top:604px"></i><i style="left:78%;width:13%;height:10px;border-radius:5px;top:604px"></i><i style="left:8.2%;width:6.3%;height:10px;border-radius:5px;top:627px"></i><i style="left:78%;width:13.4%;height:10px;border-radius:5px;top:627px"></i><i style="left:78%;width:1.2%;height:10px;border-radius:5px;top:650px"></i><i style="left:78%;width:12.7%;height:10px;border-radius:5px;top:674px"></i><i style="left:78%;width:13%;height:10px;border-radius:5px;top:697px"></i><i style="left:78%;width:6.7%;height:10px;border-radius:5px;top:720px"></i><i style="left:30.9%;width:39.6%;height:10px;border-radius:5px;top:770px"></i><i style="left:78%;width:12.7%;height:10px;border-radius:5px;top:770px"></i><i style="left:30.4%;width:38.5%;height:10px;border-radius:5px;top:793px"></i><i style="left:78%;width:6.3%;height:10px;border-radius:5px;top:793px"></i><i style="left:30.4%;width:36.7%;height:10px;border-radius:5px;top:817px"></i><i style="left:78%;width:13%;height:10px;border-radius:5px;top:817px"></i><i style="left:30.4%;width:27.2%;height:10px;border-radius:5px;top:840px"></i><i style="left:78%;width:6.5%;height:10px;border-radius:5px;top:840px"></i><i class="c" style="left:3.1%;width:93.8%;height:62px;border-radius:28px;bottom:10px"></i><i style="left:12.9%;width:2.4%;height:8px;border-radius:4px;bottom:23px"></i><i style="left:27.3%;width:9.5%;height:8px;border-radius:4px;bottom:23px"></i><i style="left:47.6%;width:4.8%;height:8px;border-radius:4px;bottom:23px"></i><i style="left:65.6%;width:4.8%;height:8px;border-radius:4px;bottom:23px"></i><i style="left:83.5%;width:4.8%;height:8px;border-radius:4px;bottom:23px"></i><i style="left:10.9%;width:6.4%;height:25px;border-radius:8px;bottom:37px"></i><i style="left:28.8%;width:6.4%;height:25px;border-radius:8px;bottom:37px"></i><i style="left:46.8%;width:6.4%;height:25px;border-radius:8px;bottom:37px"></i><i style="left:64.7%;width:6.4%;height:25px;border-radius:8px;bottom:37px"></i><i style="left:82.7%;width:6.4%;height:25px;border-radius:8px;bottom:37px"></i></div></div><!--/KMS--></div>
 <script>try{if(location.hash.length>1&&location.hash!=='#home')document.getElementById('sk').className='kdoc'}catch(e){}</script>
 
 <style>
@@ -121,7 +135,7 @@ html[data-theme=dark] .view img:not(.ld){background-image:linear-gradient(100deg
 .dot{flex:0 0 26px;display:grid;place-items:center}.dot::before{content:"";width:15px;height:5px;background:currentColor}
 .side small{margin-top:auto;font-size:12px;color:var(--sub);line-height:1.5}
 main{min-width:0;padding:34px clamp(20px,4vw,56px) 70px}
-.mtop,.mtab,.sheet,.mh,.mhi,.tmo{display:none}
+.mtop,.mtab,.sheet,.mhi,.tmo{display:none}
 body.js .view{display:none}body.js .view.on{display:block}body.js .view.doc.on{display:grid}
 .view{scroll-margin-top:9999px}
 .view+.view{margin-top:60px}body.js .view+.view{margin-top:0}
@@ -320,14 +334,6 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="hs">
     <button class="sbox" data-find type="button"><svg><use href="#mag"/></svg><span class="tpc">무엇을 찾으세요? 예: 팩스, 주차, 의원 이름, 내선 번호 5661</span><span class="tmo">팩스, 주차, 의원 이름, 내선 번호 찾기</span></button>
     <div class="hsq"><span>자주 찾는 말</span><button type="button">팩스</button><button type="button">공동발의</button><button type="button">주차</button><button type="button">회의실</button><button type="button">인증서</button><button type="button">보도자료</button><button type="button">급여</button><button type="button">가족수당</button><button type="button">셔틀버스</button><button type="button">증명서</button><button type="button">의안과</button><button type="button">식당</button></div>
-  </div>
-  <div class="mh">
-    <div class="hcard">
-      <a class="hrow" href="#member"><i><img src="img3d/search.png" width="96" height="96" alt=""></i><span><b>의원 검색</b><small>이름, 초성, 지역, 호실로 찾기</small></span><em>검색</em></a>
-      <a class="hrow" href="#phone"><i><img src="img3d/phone.png" width="96" height="96" alt=""></i><span><b>전화번호부</b><small>부서와 의원실 내선, 팩스</small></span><em>열기</em></a>
-      <a class="hrow" href="#navi"><i><img src="img3d/compass.png" width="96" height="96" alt=""></i><span><b>국회 네비</b><small>본청, 의원회관 길찾기</small></span><em>길찾기</em></a>
-      <div class="hfoot"><a href="#tools">국회 도구</a><a href="#food">여의도 식당</a><a href="#recruit">채용 알림</a><button type="button" data-all>모두 보기</button></div>
-    </div>
   </div>
   <div class="dash">
     <div class="blk"><h2>이 홈페이지에서 할 수 있는 일</h2>
@@ -2913,7 +2919,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <p class="lead" id="mealLead"></p>
     <div class="pfind"><input id="mealq" type="search" placeholder="식당 이름, 주소로 찾기  예: 국회대로, 한정식" aria-label="식당 찾기"></div>
     <div class="lchips" id="mealc"></div>
-    <div class="hrow"><label for="mealn">이용 의원 수</label><select id="mealn"><option value="2">2명 이상</option><option value="3" selected>3명 이상</option><option value="5">5명 이상</option><option value="11">11명 이상</option><option value="20">20명 이상</option></select>
+    <div class="mrow"><label for="mealn">이용 의원 수</label><select id="mealn"><option value="2">2명 이상</option><option value="3" selected>3명 이상</option><option value="5">5명 이상</option><option value="11">11명 이상</option><option value="20">20명 이상</option></select>
       <span class="lg"><i class="b3"></i>인기 20명 이상</span><span class="lg"><i class="b2"></i>일반 11~19명</span><span class="lg"><i class="b1"></i>소규모 10명 이하</span></div>
     <div id="meall"></div>
     <p class="note" style="margin-top:22px">오마이뉴스·경향신문·뉴스타파가 공개한 국회의원 정치자금 지출내역(제22대, 2024~2025년분) 가운데 식대·다과·기자 식대로 분류된 지출을 식당별로 직접 집계했습니다. 원자료가 보고서를 문자 인식한 것이라 주소와 전화번호가 틀릴 수 있고, 같은 사업자번호로 묶어 본사 주소가 나오는 곳도 있습니다. 출처: <a href="https://github.com/OhmyNews/KA-money"><b>OhmyNews/KA-money</b></a></p>
@@ -3810,19 +3816,6 @@ html[data-theme=dark] #naviBack{background:#EFEDE8;color:#141414}
 :root .hsq span{display:none}
 :root .hsq button{border:0;border-radius:999px;background:var(--paper);box-shadow:none;padding:9px 14px;font:600 13.5px/1.2 var(--body);color:var(--t3)}
 :root .hsq button:hover,:root .hsq button:active{background:var(--fill2);color:var(--t2)}
-:root .mh{order:2;display:block}
-:root .hcard{background:var(--paper);border-radius:24px;padding:10px 0 0;overflow:hidden}
-:root .hrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 14px;align-items:center;padding:11px 20px;text-decoration:none;color:inherit}
-:root .hrow:active{background:var(--fill)}
-:root .hrow i{width:40px;height:40px;display:block}
-:root .hrow i img{display:block;width:100%;height:100%;object-fit:contain;background:none;border-radius:0}
-:root .hrow b{display:block;font:600 17px/25.5px var(--body);color:var(--t1)}
-:root .hrow small{display:block;font:500 14px/21px var(--body);color:var(--sub)}
-:root .hrow em{position:static;font:600 13.5px/1 var(--body);font-style:normal;color:var(--t3);background:var(--fill);border-radius:10px;padding:10px 13px}
-:root .hfoot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--fill);margin-top:8px}
-:root .hfoot a,:root .hfoot button{position:relative;padding:16px 2px;text-align:center;font:600 13.5px/1.2 var(--body);letter-spacing:-.03em;color:var(--t3);background:none;border:0;text-decoration:none;white-space:nowrap}
-:root .hfoot :is(a,button)+:is(a,button)::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--fill)}
-:root .hfoot :is(a,button):active{background:var(--fill)}
 :root #home>.dash{order:3;display:flex;flex-direction:column;gap:12px;grid-template-columns:none}
 :root #home>.dash>.blk,:root #home>.dash .dcol{background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
 :root #home>.dash .dcol{order:-1;display:block;width:auto;max-width:none;min-width:0;flex:none;align-self:stretch}
@@ -3849,7 +3842,7 @@ html[data-theme=dark] #naviBack{background:#EFEDE8;color:#141414}
 :root .fc i.i3 img{filter:none;background:none}
 :root .fc b{font:600 17px/25.5px var(--body);color:var(--t1);align-self:end}
 :root .fc span{font:500 14px/21px var(--body);color:var(--sub);align-self:start}
-:root .fc[href="#phone"],:root .fc[href="#navi"],:root .fc[href="#tools"],:root .fc[href="#food"]{display:none}
+:root .fc[href="#phone"],:root .fc[href="#navi"]{display:none}
 :root .fc:nth-child(-n+2){grid-column:auto;display:block;border-radius:24px;padding:20px 18px 16px;min-height:132px;margin-bottom:12px}
 :root .fc:nth-child(-n+2)::after{display:none}
 :root .fc:nth-child(-n+2) i.i3{position:absolute;right:12px;bottom:12px;width:54px;height:54px}
@@ -3915,7 +3908,6 @@ html[data-theme=dark] #naviBack{background:#EFEDE8;color:#141414}
 :root .pfind input::placeholder,:root .go input::placeholder{color:var(--t4)}
 :root .ask{background:var(--fill);border:0;border-radius:16px;box-shadow:none;padding:14px 16px}
 :root .ask b{background:var(--bls);color:var(--bl);border-radius:8px;font:700 12.5px/1 var(--body);padding:6px 9px;box-shadow:none}
-:root .hrow,:root .fc,:root .chap a,:root .week a,:root .btn,:root .mtab a,:root .mtab button{transition:background-color .12s,transform .12s}
 :root .sheet .nav a[href="#home"]{display:none}
 :root .sheet .nav p:first-of-type{margin-top:6px}
 :root .sec :is(.tile,.tool,.notes a,.site,.box,.warn,.feat div,.chk li,.stg>div,.lks a,.bw,.bmapf,.bst,ol.bhow li,ul.bcase li,.sc,.plans){background:var(--fill);border:0;box-shadow:none;border-radius:18px}
@@ -4034,6 +4026,11 @@ html[data-theme=dark] #naviBack{background:#EFEDE8;color:#141414}
 :root .pr.rc2 .n{color:var(--t1)}
 :root .lcnt{font:500 13px/1.4 var(--body);color:var(--t4);margin:12px 4px 2px}
 :root .pnone{color:var(--t4)}
+:root .mrow{gap:8px 12px;margin:12px 4px 6px;font:500 13.5px/1.4 var(--body);color:var(--sub)}
+:root .mrow select{border:0;border-radius:12px;background:var(--paper);box-shadow:none;min-height:40px;padding:0 12px;font:600 14px/1.2 var(--body);color:var(--t1)}
+:root body.js #navi.on{z-index:16;inset:0 0 calc(var(--tabh) + env(safe-area-inset-bottom,0px)) 0}
+:root .b2,:root[data-theme=dark] .b2{background:#90C2FF}
+:root .fc,:root .chap a,:root .week a,:root .btn,:root .mtab a,:root .mtab button{transition:background-color .12s,transform .12s}
 }
 @media (max-width:1023px) and (prefers-reduced-motion:reduce){:root *{transition:none!important}}
 </style>
@@ -4324,7 +4321,7 @@ function route(){
     if(!f.dataset.on){f.dataset.on='1';f.srcdoc=(window.NAVI||'').replace('<html','<html data-mo="'+(matchMedia('(max-width:1023px)').matches?'1':'0')+'"').replace('</body>',(m?'<script>addEventListener("load",function(){try{document.querySelector("#ntab [data-v='+m+']").click()}catch(e){}})<\/script>':'')+'</body>')}
     else if(f.dataset.m!==m){try{f.contentWindow.postMessage({setNavi:m||'route'},'*')}catch(e){}}
     f.dataset.m=m}
-  if(el===v)window.scrollTo(0,0);
+  if(el===v){window.scrollTo(0,0);if(window.__rv)reveal(v)}
   else requestAnimationFrame(()=>{el.scrollIntoView({block:'start'});el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');
     /* 글꼴·그림이 늦게 들어와 위쪽 높이가 바뀌면 한 번 더 맞춘다(그 사이 직접 스크롤했으면 건드리지 않는다) */
     let y=scrollY;const fix=()=>{if(location.hash.slice(1)===el.id&&Math.abs(scrollY-y)<6){el.scrollIntoView({block:'start'});y=scrollY}};
@@ -4479,10 +4476,19 @@ if(window.claude&&window.PFORM){let DLp=null;try{DLp=window.claude.use('download
 /* 일반 웹사이트로 열렸을 때: 바깥 링크는 새 창 */
 if(!window.claude){$$('a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener'})}
 else{$('#naviOpen').href='https://claude.ai/artifact/DATktiuhbspTi3FU6dF54N'}
-route();
+route();window.__rv=1;
 
 /* ── 뼈대 화면 걷기: 글꼴까지 준비되면(최대 1.5초) 부드럽게 사라진다 ── */
-(function(){const s=document.getElementById('sk');if(!s)return;const go=()=>{s.classList.add('out');setTimeout(()=>s.remove(),320)};
+/* ── 화면이 나타날 때: 첫 화면에 보이는 덩어리들이 아래에서 차례로 떠오른다 ──
+   너무 큰 덩어리는 안쪽으로 쪼개고, 그래도 크면 움직이지 않는다(긴 화면에서 휴대폰이 버벅이지 않게). 동작 줄이기를 켠 기기에서는 하지 않는다 */
+function reveal(v){try{if(!v||!v.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||v.id==='navi')return;
+  const H=innerHeight,out=[],walk=(e,d)=>{if(out.length>=16)return;const r=e.getBoundingClientRect();if(!r.width||!r.height||r.top>=H||r.bottom<=0)return;
+    const pos=getComputedStyle(e).position;if(pos==='sticky'||pos==='fixed')return;
+    if(r.height>H*.62&&d<4&&e.children.length){for(const c of e.children)walk(c,d+1);return}
+    if(r.height<=H*1.3)out.push(e)};
+  for(const c of v.children)walk(c,0);
+  out.forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,delay:Math.min(i,10)*38,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}catch(_){}}
+(function(){const s=document.getElementById('sk');if(!s){reveal($('.view.on'));return}const go=()=>{s.classList.add('out');if(scrollY<40)reveal($('.view.on'));setTimeout(()=>s.remove(),320)};
   const f=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
   Promise.race([f,new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(go),go)})();
 $$('.view img').forEach(i=>{if(i.complete)i.classList.add('ld')});
