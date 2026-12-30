@@ -730,7 +730,9 @@ function short(c){if(c.kind!=='room')return c.lab;return (c.b==='hoe'?'회관 ':
 const where=c=>c.b==='out'?'외부':BLD[c.b].name+' '+c.f+'층';
 const numSort=(a,b)=>a.id.localeCompare(b.id,'ko',{numeric:true});
 const pickable=Object.values(ROOMS).filter(c=>c.kind==='room'||c.kind==='place');
-pickable.forEach(c=>{let h=c.id+' '+c.disp+' '+c.name+' '+(c.sub||'')+' '+where(c)+(c.b==='hoe'?' 회관 의원회관':c.b==='bon'?' 본청 본관':' 외부');for(const k in ALIAS)if(c.name.includes(k))h+=' '+ALIAS[k];c.hay=h.toLowerCase()});
+/* 초성 찾기: 의원실 이름의 초성(이광재 → ㅇㄱㅈ)으로도 찾는다 */
+const cho=s=>[...String(s||'')].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(k/588)]:''}).join('');
+pickable.forEach(c=>{let h=c.id+' '+c.disp+' '+c.name+' '+(c.sub||'')+' '+where(c)+(c.b==='hoe'?' 회관 의원회관':c.b==='bon'?' 본청 본관':' 외부');for(const k in ALIAS)if(c.name.includes(k))h+=' '+ALIAS[k];if(/ 의원실$/.test(c.name))h+=' '+cho(c.name.replace(/ 의원실$/,''));c.hay=h.toLowerCase()});
 const oldTag=c=>c.old?'<span class="old">확인 필요</span>':'';
 
 const S={link:'tunnel',step:0,startMode:'door',door:'@후문',startRoom:null,dests:[],order:'fast',legs:[],seg:0,ab:'bon',af:{bon:6,hoe:7,out:0},atlas:false};
